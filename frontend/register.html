@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - FitnessAI Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .input-focus:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .btn-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .checkbox-custom {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #d1d5db;
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        
+        .checkbox-custom:checked {
+            background-color: #3b82f6;
+            border-color: #3b82f6;
+        }
+        
+        .checkbox-custom:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 14px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: #e5e7eb;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #3b82f6);
+            transition: width 0.3s ease;
+        }
+        
+        .password-strength {
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+        
+        .strength-weak { color: #ef4444; }
+        .strength-medium { color: #f59e0b; }
+        .strength-strong { color: #10b981; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-sm shadow-sm border-b border-gray-200/50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="gradient-bg rounded-xl p-2">
+                    <i class="fas fa-dumbbell text-white text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-900">Fitness<span class="text-blue-600">AI</span></h1>
+            </div>
+            <a href="login.html" class="text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200">
+                Already have an account? <span class="font-semibold">Sign in</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex items-center justify-center px-4 py-8">
+        <div class="w-full max-w-2xl">
+            <!-- Registration Card -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden slide-in">
+                <!-- Card Header -->
+                <div class="gradient-bg p-6 text-white text-center">
+                    <h2 class="text-2xl font-bold mb-2">Join FitnessAI Today</h2>
+                    <p class="opacity-90">Create your account and start your fitness journey</p>
+                </div>
+                
+                <!-- Card Body -->
+                <div class="p-8">
+                    <form id="registerForm" class="space-y-6">
+                        <!-- Progress Indicator -->
+                        <div class="mb-2">
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>Account Setup Progress</span>
+                                <span id="progressText">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Name Field -->
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                    <i class="fas fa-user text-gray-400 mr-2"></i>
+                                    Full Name
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="name" 
+                                    name="name" 
+                                    required 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus transition-all duration-200"
+                                    placeholder="Enter your full name"
+                                >
+                            </div>
+                            
+                            <!-- Email Field -->
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                    <i class="fas fa-envelope text-gray-400 mr-2"></i>
+                                    Email Address
+                                </label>
+                                <div class="relative">
+                                    <input 
+                                        type="email" 
+                                        id="email" 
+                                        name="email" 
+                                        required 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus transition-all duration-200"
+                                        placeholder="Enter your email"
+                                    >
+                                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                        <i class="fas fa-check-circle text-green-500 hidden" id="emailValidIcon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Password Field -->
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                <i class="fas fa-lock text-gray-400 mr-2"></i>
+                                Password
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="password" 
+                                    id="password" 
+                                    name="password" 
+                                    required 
+                                    minlength="6"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus transition-all duration-200"
+                                    placeholder="Create a strong password"
+                                >
+                                <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div id="passwordStrength" class="password-strength hidden"></div>
+                        </div>
+                        
+                        <!-- Fitness Level -->
+                        <div>
+                            <label for="fitness_level" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                <i class="fas fa-running text-gray-400 mr-2"></i>
+                                Fitness Level
+                            </label>
+                            <select 
+                                id="fitness_level" 
+                                name="fitness_level" 
+                                required 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus transition-all duration-200"
+                            >
+                                <option value="" disabled selected>Select your fitness level</option>
+                                <option value="beginner">Beginner - Just starting out</option>
+                                <option value="intermediate">Intermediate - Some experience</option>
+                                <option value="advanced">Advanced - Regular training</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Equipment Section -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3 flex items-center">
+                                <i class="fas fa-dumbbell text-gray-400 mr-2"></i>
+                                Available Equipment
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <label class="flex items-center p-3 border border-gray-300 rounded-lg hover:bg-blue-50 cursor-pointer transition-colors duration-200">
+                                    <input type="checkbox" name="equipment" value="dumbbells" class="checkbox-custom mr-3">
+                                    <span class="text-gray-700">Dumbbells</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-300 rounded-lg hover:bg-blue-50 cursor-pointer transition-colors duration-200">
+                                    <input type="checkbox" name="equipment" value="bodyweight" class="checkbox-custom mr-3">
+                                    <span class="text-gray-700">Bodyweight</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-300 rounded-lg hover:bg-blue-50 cursor-pointer transition-colors duration-200">
+                                    <input type="checkbox" name="equipment" value="gym" class="checkbox-custom mr-3">
+                                    <span class="text-gray-700">Gym Access</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Goals Section -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3 flex items-center">
+                                <i class="fas fa-bullseye text-gray-400 mr-2"></i>
+                                Fitness Goals
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <label class="flex items-center p-3 border border-gray-300 rounded-lg hover:bg-blue-50 cursor-pointer transition-colors duration-200">
+                                    <input type="checkbox" name="goals" value="weight loss" class="checkbox-custom mr-3">
+                                    <span class="text-gray-700">Weight Loss</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-300 rounded-lg hover:bg-blue-50 cursor-pointer transition-colors duration-200">
+                                    <input type="checkbox" name="goals" value="muscle gain" class="checkbox-custom mr-3">
+                                    <span class="text-gray-700">Muscle Gain</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-300 rounded-lg hover:bg-blue-50 cursor-pointer transition-colors duration-200">
+                                    <input type="checkbox" name="goals" value="endurance" class="checkbox-custom mr-3">
+                                    <span class="text-gray-700">Endurance</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Terms and Conditions -->
+                        <div class="flex items-start">
+                            <input 
+                                type="checkbox" 
+                                id="terms" 
+                                name="terms" 
+                                required
+                                class="checkbox-custom mt-1 mr-3"
+                            >
+                            <label for="terms" class="text-sm text-gray-600">
+                                I agree to the <a href="#" class="text-blue-600 hover:underline">Terms of Service</a> and <a href="#" class="text-blue-600 hover:underline">Privacy Policy</a>
+                            </label>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <button 
+                            type="submit" 
+                            id="registerButton"
+                            class="w-full gradient-bg text-white py-3 rounded-lg font-semibold btn-hover flex items-center justify-center"
+                        >
+                            <i class="fas fa-user-plus mr-2"></i>
+                            Create Account
+                        </button>
+                        
+                        <!-- Status Message -->
+                        <div id="registerStatus" class="mt-4 p-3 rounded-lg text-sm text-center hidden"></div>
+                    </form>
+                    
+                </div>
+            </div>
+            
+            <!-- Back to Home -->
+            <div class="mt-6 text-center">
+                <a href="index.html" class="text-gray-600 hover:text-gray-800 transition-colors duration-200 flex items-center justify-center">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/80 backdrop-blur-sm border-t border-gray-200/50 py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm text-gray-600">
+                &copy; 2023 FitnessAI. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const registerForm = document.getElementById('registerForm');
+        const registerButton = document.getElementById('registerButton');
+        const togglePassword = document.getElementById('togglePassword');
+        const emailInput = document.getElementById('email');
+        const emailValidIcon = document.getElementById('emailValidIcon');
+        const passwordInput = document.getElementById('password');
+        const passwordStrength = document.getElementById('passwordStrength');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        
+        // Toggle password visibility
+        if (togglePassword && passwordInput) {
+            togglePassword.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+            });
+        }
+        
+        // Email validation
+        if (emailInput) {
+            emailInput.addEventListener('input', function() {
+                const isValid = this.value.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+                if (isValid && this.value.length > 0) {
+                    emailValidIcon.classList.remove('hidden');
+                } else {
+                    emailValidIcon.classList.add('hidden');
+                }
+                updateProgress();
+            });
+        }
+        
+        // Password strength indicator
+        if (passwordInput) {
+            passwordInput.addEventListener('input', function() {
+                const password = this.value;
+                let strength = 0;
+                let message = '';
+                let className = '';
+                
+                if (password.length === 0) {
+                    passwordStrength.classList.add('hidden');
+                } else {
+                    passwordStrength.classList.remove('hidden');
+                    
+                    // Check password strength
+                    if (password.length < 6) {
+                        strength = 1;
+                        message = 'Weak - Too short';
+                        className = 'strength-weak';
+                    } else if (password.length < 8) {
+                        strength = 2;
+                        message = 'Medium - Could be stronger';
+                        className = 'strength-medium';
+                    } else if (password.match(/[a-z]/) && password.match(/[A-Z]/) && password.match(/[0-9]/)) {
+                        strength = 3;
+                        message = 'Strong - Good password';
+                        className = 'strength-strong';
+                    } else {
+                        strength = 2;
+                        message = 'Medium - Add numbers and capital letters';
+                        className = 'strength-medium';
+                    }
+                    
+                    passwordStrength.textContent = message;
+                    passwordStrength.className = `password-strength ${className}`;
+                }
+                updateProgress();
+            });
+        }
+        
+        // Update progress bar
+        function updateProgress() {
+            let progress = 0;
+            const fields = [
+                document.getElementById('name'),
+                document.getElementById('email'),
+                document.getElementById('password'),
+                document.getElementById('fitness_level')
+            ];
+            
+            // Check required fields
+            fields.forEach(field => {
+                if (field && field.value.trim() !== '') {
+                    progress += 20;
+                }
+            });
+            
+            // Check if email is valid
+            if (emailInput && emailInput.value.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+                progress += 10;
+            }
+            
+            // Check if password is strong enough
+            if (passwordInput && passwordInput.value.length >= 6) {
+                progress += 10;
+            }
+            
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = `${progress}%`;
+        }
+        
+        // Initialize progress on page load
+        document.addEventListener('DOMContentLoaded', updateProgress);
+        
+        // Add event listeners to all form fields to update progress
+        const formFields = registerForm.querySelectorAll('input, select');
+        formFields.forEach(field => {
+            field.addEventListener('input', updateProgress);
+            field.addEventListener('change', updateProgress);
+        });
+        
+        // Form submission
+        if (registerForm) {
+            registerForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Show immediate feedback
+                const statusDiv = document.getElementById('registerStatus');
+                registerButton.disabled = true;
+                registerButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Creating Account...';
+                
+                statusDiv.textContent = 'Creating your account...';
+                statusDiv.className = 'mt-4 p-3 rounded-lg text-sm bg-blue-50 text-blue-700 border border-blue-200';
+                statusDiv.classList.remove('hidden');
+                
+                // Collect form data
+                const formData = {
+                    email: document.getElementById('email').value,
+                    password: document.getElementById('password').value,
+                    name: document.getElementById('name').value,
+                    fitness_level: document.getElementById('fitness_level').value,
+                    equipment: Array.from(document.querySelectorAll('input[name="equipment"]:checked')).map(cb => cb.value),
+                    goals: Array.from(document.querySelectorAll('input[name="goals"]:checked')).map(cb => cb.value)
+                };
+                
+                // Validate required fields
+                if (!formData.email || !formData.password || !formData.name) {
+                    statusDiv.textContent = 'Please fill in all required fields';
+                    statusDiv.className = 'mt-4 p-3 rounded-lg text-sm bg-red-50 text-red-700 border border-red-200';
+                    registerButton.disabled = false;
+                    registerButton.innerHTML = '<i class="fas fa-user-plus mr-2"></i> Create Account';
+                    return;
+                }
+                
+                // Validate terms acceptance
+                const termsCheckbox = document.getElementById('terms');
+                if (!termsCheckbox.checked) {
+                    statusDiv.textContent = 'Please accept the Terms of Service and Privacy Policy';
+                    statusDiv.className = 'mt-4 p-3 rounded-lg text-sm bg-red-50 text-red-700 border border-red-200';
+                    registerButton.disabled = false;
+                    registerButton.innerHTML = '<i class="fas fa-user-plus mr-2"></i> Create Account';
+                    return;
+                }
+                
+                try {
+                    const response = await fetch('http://localhost:5000/api/register', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.status === 'success') {
+                        statusDiv.textContent = 'Account created successfully! Redirecting to login...';
+                        statusDiv.className = 'mt-4 p-3 rounded-lg text-sm bg-green-50 text-green-700 border border-green-200';
+                        
+                        // Add success animation
+                        registerButton.innerHTML = '<i class="fas fa-check mr-2"></i> Account Created!';
+                        registerButton.classList.add('pulse-animation');
+                        
+                        // Auto-login after registration
+                        if (typeof saveAuth === 'function') {
+                            saveAuth({ 
+                                name: result.name, 
+                                email: result.email, 
+                                user_id: result.user_id 
+                            });
+                        }
+                        
+                        setTimeout(() => {
+                            window.location.href = 'login.html';
+                        }, 2000);
+                    } else {
+                        statusDiv.textContent = `Error: ${result.message}`;
+                        statusDiv.className = 'mt-4 p-3 rounded-lg text-sm bg-red-50 text-red-700 border border-red-200';
+                        registerButton.disabled = false;
+                        registerButton.innerHTML = '<i class="fas fa-user-plus mr-2"></i> Create Account';
+                    }
+                } catch (error) {
+                    statusDiv.textContent = 'Network error: ' + error.message;
+                    statusDiv.className = 'mt-4 p-3 rounded-lg text-sm bg-red-50 text-red-700 border border-red-200';
+                    registerButton.disabled = false;
+                    registerButton.innerHTML = '<i class="fas fa-user-plus mr-2"></i> Create Account';
+                }
+            });
+        }
+    </script>
+    
+    <!-- External script for other functionality -->
+    <script src="script.js"></script>
+</body>
+</html>

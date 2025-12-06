@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress Analytics - FitnessAI - AI-Powered Workout Planning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#1E40AF',
+                        accent: '#10B981',
+                        ink: '#111827',
+                        gradient: {
+                            start: '#667eea',
+                            end: '#764ba2'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'pulse-soft': 'pulseSoft 2s infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.8' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hover-lift {
+            transition: all 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .stat-card:hover::before {
+            left: 100%;
+        }
+        
+        .badge {
+            transition: all 0.3s ease;
+        }
+        
+        .badge:hover {
+            transform: scale(1.05);
+        }
+        
+        .week-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Professional enhancements */
+        .dashboard-card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .dashboard-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        
+        .data-table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .data-table th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+        
+        .data-table tr:last-child td {
+            border-bottom: 0;
+        }
+
+        /* Updated color scheme */
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            transform: translateY(-2px);
+        }
+
+        .border-primary {
+            border-color: #3B82F6;
+        }
+
+        .text-primary {
+            color: #3B82F6;
+        }
+
+        .bg-primary {
+            background-color: #3B82F6;
+        }
+
+        .bg-gradient-light {
+            background: linear-gradient(135deg, #f0f4ff 0%, #f8f7ff 100%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header/Nav -->
+    <header class="bg-white/80 glass-effect shadow-sm border-b border-gray-200/50 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center gap-3">
+                    <button id="menuBtn" class="md:hidden p-2 rounded-lg hover:bg-gray-100/50 transition-all duration-200" aria-label="Open Menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <div class="gradient-bg p-2 rounded-xl">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <h1 class="text-2xl font-bold text-ink">Fitness<span class="gradient-text font-extrabold">AI</span></h1>
+                    </div>
+                </div>
+                <nav id="topNav" class="hidden md:flex gap-6 items-center text-sm">
+                    <a href="index.html" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Dashboard</a>
+                    <a href="goal.html" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Goal Setting</a>
+                    <a href="plan.html" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Workout Plan</a>
+                    <a href="progress.html" class="text-primary bg-blue-50 font-semibold px-3 py-2 rounded-lg transition-all duration-200">Progress</a>
+                    
+                    <a href="workouts.html" id="workoutsNav" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50 hidden">My Workouts</a>
+                    
+                    <!-- User Info Section -->
+                    <div id="userSection" class="flex items-center gap-3 hidden">
+                        <a href="profile.html" class="block no-underline text-inherit">
+    <div class="flex items-center gap-2 bg-gray-50 rounded-full pl-3 pr-1 py-1 cursor-pointer">
+        <span id="userName" class="font-semibold text-primary text-sm"></span>
+        <div class="gradient-bg p-2 rounded-full">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+            </svg>
+        </div>
+    </div>
+</a>
+
+                        <button id="logoutNav" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm transition-all duration-200 hover-lift">Logout</button>
+                    </div>
+                    
+                    <!-- Login Prompt -->
+                    <div id="loginSection" class="flex items-center gap-3">
+                        <a href="login.html" class="text-primary hover:text-secondary font-medium transition-colors duration-200">Login</a>
+                        <a href="register.html" class="gradient-bg text-white px-6 py-2 rounded-lg font-medium hover-lift transition-all duration-200">Get Started</a>
+                    </div>
+                </nav>
+            </div>
+            <div id="mobileNav" class="md:hidden hidden pb-4 animate-slide-up">
+                <div class="flex flex-col gap-1 bg-white/80 rounded-xl p-4 glass-effect">
+                    <a href="index.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">Dashboard</a>
+                    <a href="goal.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">Goal Setting</a>
+                    <a href="plan.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">Workout Plan</a>
+                    <a href="progress.html" class="px-4 py-3 rounded-lg bg-blue-50 text-primary font-semibold transition-colors duration-200">Progress</a>
+                    <div id="mobileUserSection" class="hidden border-t border-gray-200 pt-3 mt-3">
+                        <div class="px-4 py-2 text-sm font-semibold text-primary flex items-center gap-2" id="mobileUserName">
+                            <div class="gradient-bg p-1 rounded-full">
+                                <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <button id="mobileLogoutBtn" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors duration-200">Logout</button>
+                    </div>
+                    <div id="mobileLoginSection" class="border-t border-gray-200 pt-3 mt-3">
+                        <a href="login.html" class="block px-4 py-2 text-sm text-primary hover:bg-blue-50 rounded-lg transition-colors duration-200">Login</a>
+                        <a href="register.html" class="block px-4 py-2 text-sm gradient-bg text-white rounded-lg font-medium mt-2 text-center">Get Started</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="mb-8 animate-fade-in">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-ink mb-2">Progress Analytics</h1>
+                    <p class="text-lg text-gray-600">Track performance metrics and visualize your fitness journey</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex gap-3">
+                    <button class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-50 transition-all duration-200 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Export Report
+                    </button>
+                    <button class="gradient-bg text-white px-4 py-2 rounded-lg font-medium hover-lift transition-all duration-200 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Add Measurement
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Metrics Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="metric-card dashboard-card p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Workout Completion</p>
+                        <p class="text-2xl font-bold text-ink mt-1">78%</p>
+                        <p class="text-xs text-green-600 mt-1 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                            </svg>
+                            +12% from last month
+                        </p>
+                    </div>
+                    <div class="relative w-16 h-16">
+                        <svg class="w-16 h-16 progress-ring" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="15.9155" class="text-gray-200" stroke="currentColor" stroke-width="2" fill="transparent"></circle>
+                            <circle cx="18" cy="18" r="15.9155" class="text-primary progress-ring-circle" stroke="currentColor" stroke-width="2" fill="transparent" stroke-dasharray="100" stroke-dashoffset="22" stroke-linecap="round"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center text-sm font-bold text-primary">78%</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="metric-card dashboard-card p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Strength Progress</p>
+                        <p class="text-2xl font-bold text-ink mt-1">+24%</p>
+                        <p class="text-xs text-green-600 mt-1 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                            </svg>
+                            +8% from last month
+                        </p>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-full">
+                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="metric-card dashboard-card p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Consistency Score</p>
+                        <p class="text-2xl font-bold text-ink mt-1">86%</p>
+                        <p class="text-xs text-green-600 mt-1 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                            </svg>
+                            +5% from last month
+                        </p>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-full">
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="metric-card dashboard-card p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Goal Progress</p>
+                        <p class="text-2xl font-bold text-ink mt-1">64%</p>
+                        <p class="text-xs text-green-600 mt-1 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                            </svg>
+                            +15% from last month
+                        </p>
+                    </div>
+                    <div class="bg-purple-100 p-3 rounded-full">
+                        <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Charts and Analytics -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <!-- Workout Tracker -->
+                <div class="dashboard-card bg-white p-6">
+                    <div class="mb-6">
+                        <h2 class="text-xl font-bold text-ink mb-2">Workout Completion</h2>
+                        <p class="text-gray-600">Track your weekly workout consistency and progress</p>
+                    </div>
+
+                    <!-- Week Navigation -->
+                    <div class="flex justify-between items-center mb-6">
+                        <button id="prev-week" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                            Previous Week
+                        </button>
+                        
+                        <div class="flex space-x-2 overflow-x-auto py-2">
+                            <button class="week-nav px-3 py-1 rounded-lg bg-gradient-light text-primary week-active whitespace-nowrap" data-week="1">Week 1</button>
+                            <button class="week-nav px-3 py-1 rounded-lg bg-gray-100 text-gray-700 whitespace-nowrap" data-week="2">Week 2</button>
+                            <button class="week-nav px-3 py-1 rounded-lg bg-gray-100 text-gray-700 whitespace-nowrap" data-week="3">Week 3</button>
+                            <button class="week-nav px-3 py-1 rounded-lg bg-gray-100 text-gray-700 whitespace-nowrap" data-week="4">Week 4</button>
+                            <button class="week-nav px-3 py-1 rounded-lg bg-gray-100 text-gray-700 whitespace-nowrap" data-week="5">Week 5</button>
+                            <button class="week-nav px-3 py-1 rounded-lg bg-gray-100 text-gray-700 whitespace-nowrap" data-week="6">Week 6</button>
+                        </div>
+                        
+                        <button id="next-week" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center">
+                            Next Week
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Weekly Workout Progress Tracker -->
+                    <form id="progressForm" class="space-y-6">
+                        <div class="bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
+                            <table class="w-full data-table">
+                                <thead>
+                                    <tr class="bg-gray-50 border-b border-gray-200">
+                                        <th class="text-left py-4 px-4 font-semibold text-gray-700 text-sm uppercase tracking-wider">Day</th>
+                                        <th class="text-center py-4 px-4 font-semibold text-gray-700 text-sm uppercase tracking-wider">Completed</th>
+                                        <th class="text-left py-4 px-4 font-semibold text-gray-700 text-sm uppercase tracking-wider">Workout Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="py-4 px-4 font-medium text-gray-800">Monday</td>
+                                        <td class="py-4 px-4 text-center">
+                                            <input type="checkbox" name="monday_completed" class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500">
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <input type="text" name="monday_notes" placeholder="e.g., Strength training - felt strong" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="py-4 px-4 font-medium text-gray-800">Tuesday</td>
+                                        <td class="py-4 px-4 text-center">
+                                            <input type="checkbox" name="tuesday_completed" class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500">
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <input type="text" name="tuesday_notes" placeholder="e.g., Cardio session - tired but pushed through" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="py-4 px-4 font-medium text-gray-800">Wednesday</td>
+                                        <td class="py-4 px-4 text-center">
+                                            <input type="checkbox" name="wednesday_completed" class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500">
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <input type="text" name="wednesday_notes" placeholder="e.g., Rest day or active recovery" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="py-4 px-4 font-medium text-gray-800">Thursday</td>
+                                        <td class="py-4 px-4 text-center">
+                                            <input type="checkbox" name="thursday_completed" class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500">
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <input type="text" name="thursday_notes" placeholder="e.g., High energy during workout" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="py-4 px-4 font-medium text-gray-800">Friday</td>
+                                        <td class="py-4 px-4 text-center">
+                                            <input type="checkbox" name="friday_completed" class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500">
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <input type="text" name="friday_notes" placeholder="e.g., Leg day completed successfully" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="py-4 px-4 font-medium text-gray-800">Saturday</td>
+                                        <td class="py-4 px-4 text-center">
+                                            <input type="checkbox" name="saturday_completed" class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500">
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <input type="text" name="saturday_notes" placeholder="e.g., Weekend workout session" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="py-4 px-4 font-medium text-gray-800">Sunday</td>
+                                        <td class="py-4 px-4 text-center">
+                                            <input type="checkbox" name="sunday_completed" class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500">
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <input type="text" name="sunday_notes" placeholder="e.g., Active recovery or rest" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="pt-2">
+                            <label for="progressInput" class="block text-lg font-semibold text-gray-800 mb-3">Weekly Progress Assessment</label>
+                            <textarea id="progressInput" name="progress_data" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" placeholder="Document your weekly achievements, measurements, and overall progress. Include specific metrics like reps increased, measurements changed, or energy levels improved." required></textarea>
+                            <p class="text-sm text-gray-600 mt-2">Provide detailed feedback on your performance, challenges, and accomplishments for the week.</p>
+                        </div>
+                        
+                        <div class="flex justify-between pt-4">
+                            <button type="button" id="saveWeekBtn" class="bg-gray-600 text-white py-3 px-8 rounded-lg font-semibold hover:bg-gray-700 transition-all duration-200 shadow-md flex items-center gap-2">
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                Save Week
+                            </button>
+                            <button type="submit" id="evaluateBtn" class="gradient-bg text-white py-3 px-8 rounded-lg font-semibold hover-lift transition-all duration-200 shadow-md flex items-center gap-2">
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Evaluate Progress
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Stats and Insights -->
+            <div class="space-y-8">
+                <!-- Progress Summary -->
+                <div class="dashboard-card bg-white p-6">
+                    <h3 class="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
+                        <div class="gradient-bg p-2 rounded-lg">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        Progress Summary
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Workouts Completed</span>
+                            <span class="font-semibold text-ink">24/30</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="gradient-bg h-2 rounded-full" style="width: 80%"></div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Consistency Rate</span>
+                            <span class="font-semibold text-ink">86%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="gradient-bg h-2 rounded-full" style="width: 86%"></div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Goal Progress</span>
+                            <span class="font-semibold text-ink">64%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="gradient-bg h-2 rounded-full" style="width: 64%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Achievements -->
+                <div class="dashboard-card bg-white p-6">
+                    <h3 class="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
+                        <div class="gradient-bg p-2 rounded-lg">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                            </svg>
+                        </div>
+                        Recent Achievements
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3 p-3 bg-gradient-light rounded-lg border border-blue-100">
+                            <div class="gradient-bg p-2 rounded-full">
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-medium text-primary">Perfect Week</p>
+                                <p class="text-gray-600 text-sm">Completed all scheduled workouts</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-gradient-light rounded-lg border border-blue-100">
+                            <div class="gradient-bg p-2 rounded-full">
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-medium text-primary">Strength Milestone</p>
+                                <p class="text-gray-600 text-sm">Increased bench press by 10kg</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-gradient-light rounded-lg border border-blue-100">
+                            <div class="gradient-bg p-2 rounded-full">
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-medium text-primary">Consistency Streak</p>
+                                <p class="text-gray-600 text-sm">3 weeks without missing a workout</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="dashboard-card bg-white p-6">
+                    <h3 class="text-lg font-semibold text-ink mb-4">Quick Actions</h3>
+                    <div class="space-y-3">
+                        <button class="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-gradient-light hover:border-primary transition-all duration-200 flex items-center gap-3">
+                            <div class="gradient-bg p-2 rounded-lg">
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-medium text-ink">Update Measurements</p>
+                                <p class="text-sm text-gray-600">Record your latest stats</p>
+                            </div>
+                        </button>
+                        <button class="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-gradient-light hover:border-primary transition-all duration-200 flex items-center gap-3">
+                            <div class="gradient-bg p-2 rounded-lg">
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-medium text-ink">Set New Goals</p>
+                                <p class="text-sm text-gray-600">Define your next targets</p>
+                            </div>
+                        </button>
+                        <button class="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-gradient-light hover:border-primary transition-all duration-200 flex items-center gap-3">
+                            <div class="gradient-bg p-2 rounded-lg">
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-medium text-ink">View Progress Report</p>
+                                <p class="text-sm text-gray-600">See detailed analytics</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Charts & Results -->
+        <div id="progressResults" class="hidden animate-fade-in mt-8">
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <div class="dashboard-card bg-white p-6">
+                    <h3 class="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
+                        <div class="gradient-bg p-2 rounded-lg">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        Consistency (Workouts/Week)
+                    </h3>
+                    <canvas id="consistencyChart" height="200"></canvas>
+                </div>
+                <div class="dashboard-card bg-white p-6">
+                    <h3 class="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
+                        <div class="gradient-bg p-2 rounded-lg">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                        </div>
+                        Strength Progression
+                    </h3>
+                    <canvas id="strengthChart" height="200"></canvas>
+                </div>
+                <div class="dashboard-card bg-white p-6">
+                    <h3 class="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
+                        <div class="gradient-bg p-2 rounded-lg">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                        Body Measurements
+                    </h3>
+                    <canvas id="measureChart" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Evaluation & Recommendations -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="dashboard-card bg-white p-6">
+                    <h3 class="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
+                        <div class="gradient-bg p-2 rounded-lg">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        Progress Evaluation
+                    </h3>
+                    <div id="evaluationContent" class="prose max-w-none text-gray-700"></div>
+                </div>
+                <div class="dashboard-card bg-white p-6">
+                    <h3 class="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
+                        <div class="gradient-bg p-2 rounded-lg">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        Recommendations
+                    </h3>
+                    <div id="recommendationsContent" class="prose max-w-none text-gray-700"></div>
+                </div>
+            </div>
+
+            <!-- Achievement Badges -->
+            <div class="dashboard-card bg-gradient-to-r from-blue-50 to-purple-50 p-6 border border-blue-200">
+                <h3 class="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
+                    <div class="gradient-bg p-2 rounded-lg">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                        </svg>
+                    </div>
+                    Your Achievements
+                </h3>
+                <div id="badges" class="flex flex-wrap gap-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast/Status -->
+    <div id="statusMessage" class="fixed top-6 right-6 hidden animate-slide-up z-50">
+        <div class="bg-white border-l-4 border-primary p-4 shadow-xl rounded-lg min-w-80">
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 mt-0.5">
+                    <div id="statusIcon" class="h-5 w-5"></div>
+                </div>
+                <div class="flex-1">
+                    <p id="statusText" class="text-sm font-medium text-gray-900"></p>
+                </div>
+                <button onclick="document.getElementById('statusMessage').classList.add('hidden')" class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white/80 border-t border-gray-200/50 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center gap-2 mb-4">
+                    <div class="gradient-bg p-2 rounded-lg">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-lg font-bold text-ink">Fitness<span class="gradient-text font-extrabold">AI</span></span>
+                </div>
+                <p class="text-sm text-gray-600 mb-2">AI-Powered Workout Planning System</p>
+                <p class="text-xs text-gray-500">Built with modern technologies for your fitness success</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ==================== USER AUTHENTICATION MANAGEMENT ====================
+        
+        function loadUserData() {
+            const fitnessUser = JSON.parse(localStorage.getItem('fitnessUser') || 'null');
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            const userData = fitnessUser || user;
+            
+            const userSection = document.getElementById('userSection');
+            const loginSection = document.getElementById('loginSection');
+            const userName = document.getElementById('userName');
+            const mobileUserSection = document.getElementById('mobileUserSection');
+            const mobileUserName = document.getElementById('mobileUserName');
+            const mobileLoginSection = document.getElementById('mobileLoginSection');
+            const profileNav = document.getElementById('profileNav');
+            const workoutsNav = document.getElementById('workoutsNav');
+            
+            if (userData) {
+                if (userSection) userSection.classList.remove('hidden');
+                if (loginSection) loginSection.classList.add('hidden');
+                if (userName) userName.textContent = userData.name || userData.email;
+                
+                if (mobileUserSection) mobileUserSection.classList.remove('hidden');
+                if (mobileUserName) mobileUserName.textContent = userData.name || userData.email;
+                if (mobileLoginSection) mobileLoginSection.classList.add('hidden');
+                
+                if (profileNav) profileNav.classList.remove('hidden');
+                if (workoutsNav) workoutsNav.classList.remove('hidden');
+            } else {
+                if (userSection) userSection.classList.add('hidden');
+                if (loginSection) loginSection.classList.remove('hidden');
+                
+                if (mobileUserSection) mobileUserSection.classList.add('hidden');
+                if (mobileLoginSection) mobileLoginSection.classList.remove('hidden');
+                
+                if (profileNav) profileNav.classList.add('hidden');
+                if (workoutsNav) workoutsNav.classList.add('hidden');
+            }
+        }
+        
+        function setupLogout() {
+            const logoutNav = document.getElementById('logoutNav');
+            const mobileLogoutBtn = document.getElementById('mobileLogoutBtn');
+            
+            const handleLogout = async () => {
+                try {
+                    await fetch('http://127.0.0.1:5000/api/logout', {
+                        method: 'POST',
+                        credentials: 'include'
+                    });
+                } catch (err) {
+                    console.log('Backend logout failed:', err);
+                }
+                
+                localStorage.removeItem('fitnessUser');
+                localStorage.removeItem('user');
+                localStorage.removeItem('lastPlan');
+                localStorage.removeItem('selectedWorkoutPlan');
+                localStorage.removeItem('selectedPlanId');
+                localStorage.removeItem('selectedPlanName');
+                
+                showStatus('Logged out successfully', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            };
+            
+            if (logoutNav) logoutNav.addEventListener('click', handleLogout);
+            if (mobileLogoutBtn) mobileLogoutBtn.addEventListener('click', handleLogout);
+        }
+        
+        // ==================== 6-WEEK WORKOUT TRACKER ====================
+        
+        let currentWeek = 1;
+        const workoutData = {};
+        
+        function initializeWorkoutTracker() {
+            // Initialize data for all 6 weeks
+            for (let i = 1; i <= 6; i++) {
+                if (!workoutData[i]) {
+                    workoutData[i] = {
+                        monday_completed: false,
+                        tuesday_completed: false,
+                        wednesday_completed: false,
+                        thursday_completed: false,
+                        friday_completed: false,
+                        saturday_completed: false,
+                        sunday_completed: false,
+                        monday_notes: '',
+                        tuesday_notes: '',
+                        wednesday_notes: '',
+                        thursday_notes: '',
+                        friday_notes: '',
+                        saturday_notes: '',
+                        sunday_notes: '',
+                        progress_data: ''
+                    };
+                }
+            }
+            
+            // Load saved data from localStorage
+            loadSavedData();
+            
+            // Setup event listeners
+            setupWeekNavigation();
+            setupFormListeners();
+            
+            // Load current week data
+            loadWeekData(currentWeek);
+        }
+        
+        function setupWeekNavigation() {
+            const prevBtn = document.getElementById('prev-week');
+            const nextBtn = document.getElementById('next-week');
+            const weekNavs = document.querySelectorAll('.week-nav');
+            
+            prevBtn.addEventListener('click', () => {
+                if (currentWeek > 1) {
+                    saveCurrentWeekData();
+                    currentWeek--;
+                    updateWeekDisplay();
+                }
+            });
+            
+            nextBtn.addEventListener('click', () => {
+                if (currentWeek < 6) {
+                    saveCurrentWeekData();
+                    currentWeek++;
+                    updateWeekDisplay();
+                }
+            });
+            
+            weekNavs.forEach(nav => {
+                nav.addEventListener('click', () => {
+                    saveCurrentWeekData();
+                    currentWeek = parseInt(nav.dataset.week);
+                    updateWeekDisplay();
+                });
+            });
+        }
+        
+        function setupFormListeners() {
+            const saveWeekBtn = document.getElementById('saveWeekBtn');
+            const evaluateBtn = document.getElementById('evaluateBtn');
+            
+            saveWeekBtn.addEventListener('click', () => {
+                saveCurrentWeekData();
+                saveToLocalStorage();
+                showStatus(`Week ${currentWeek} data saved successfully!`, 'success');
+            });
+            
+            evaluateBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                saveCurrentWeekData();
+                evaluateProgress();
+            });
+        }
+        
+        function updateWeekDisplay() {
+            // Update active week button
+            document.querySelectorAll('.week-nav').forEach(nav => {
+                if (parseInt(nav.dataset.week) === currentWeek) {
+                    nav.classList.remove('bg-gray-100', 'text-gray-700');
+                    nav.classList.add('bg-gradient-light', 'text-primary', 'week-active');
+                } else {
+                    nav.classList.remove('bg-gradient-light', 'text-primary', 'week-active');
+                    nav.classList.add('bg-gray-100', 'text-gray-700');
+                }
+            });
+            
+            // Update navigation buttons
+            document.getElementById('prev-week').disabled = currentWeek === 1;
+            document.getElementById('next-week').disabled = currentWeek === 6;
+            
+            // Load week data
+            loadWeekData(currentWeek);
+            
+            // Add fade-in animation
+            document.getElementById('progressForm').classList.add('fade-in');
+            setTimeout(() => {
+                document.getElementById('progressForm').classList.remove('fade-in');
+            }, 300);
+        }
+        
+        function loadWeekData(week) {
+            const data = workoutData[week];
+            
+            // Update checkboxes
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                const name = checkbox.name;
+                checkbox.checked = data[name] || false;
+            });
+            
+            // Update text inputs
+            document.querySelectorAll('input[type="text"]').forEach(input => {
+                const name = input.name;
+                input.value = data[name] || '';
+            });
+            
+            // Update progress textarea
+            document.getElementById('progressInput').value = data.progress_data || '';
+        }
+        
+        function saveCurrentWeekData() {
+            const form = document.getElementById('progressForm');
+            const formData = new FormData(form);
+            
+            // Save checkbox values
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                workoutData[currentWeek][checkbox.name] = checkbox.checked;
+            });
+            
+            // Save text input values
+            document.querySelectorAll('input[type="text"]').forEach(input => {
+                workoutData[currentWeek][input.name] = input.value;
+            });
+            
+            // Save progress data
+            workoutData[currentWeek].progress_data = document.getElementById('progressInput').value;
+        }
+        
+        function saveToLocalStorage() {
+            localStorage.setItem('workoutTrackerData', JSON.stringify(workoutData));
+        }
+        
+        function loadSavedData() {
+            const savedData = localStorage.getItem('workoutTrackerData');
+            if (savedData) {
+                const parsedData = JSON.parse(savedData);
+                Object.assign(workoutData, parsedData);
+            }
+        }
+        
+        function evaluateProgress() {
+            const progressInput = document.getElementById('progressInput');
+            const progressData = progressInput.value.trim();
+            
+            if (progressData.length < 10) {
+                showStatus('Please provide more detailed progress information', 'error');
+                return;
+            }
+            
+            // Show loading state
+            document.getElementById('progressResults').classList.remove('hidden');
+            
+            // Generate demo charts and content
+            generateDemoCharts();
+            generateDemoContent();
+            generateDemoBadges();
+            
+            showStatus('Progress evaluated successfully!', 'success');
+        }
+        
+        function generateDemoCharts() {
+            // Consistency Chart
+            const consistencyCtx = document.getElementById('consistencyChart').getContext('2d');
+            new Chart(consistencyCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+                    datasets: [{
+                        label: 'Workouts Completed',
+                        data: [3, 4, 4, 5, 4, 5],
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 7
+                        }
+                    }
+                }
+            });
+            
+            // Strength Chart
+            const strengthCtx = document.getElementById('strengthChart').getContext('2d');
+            new Chart(strengthCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Push-ups', 'Bench Press', 'Squats', 'Pull-ups'],
+                    datasets: [{
+                        label: 'Current (Reps/KG)',
+                        data: [25, 70, 85, 10],
+                        backgroundColor: '#10B981'
+                    }, {
+                        label: 'Previous (Reps/KG)',
+                        data: [15, 60, 75, 6],
+                        backgroundColor: '#6B7280'
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+            
+            // Measurements Chart
+            const measureCtx = document.getElementById('measureChart').getContext('2d');
+            new Chart(measureCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Waist', 'Chest', 'Arms', 'Legs'],
+                    datasets: [{
+                        data: [80, 98, 36, 58],
+                        backgroundColor: [
+                            '#8B5CF6',
+                            '#3B82F6',
+                            '#10B981',
+                            '#F59E0B'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+        
+        function generateDemoContent() {
+            document.getElementById('evaluationContent').innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3 p-3 bg-gradient-light rounded-lg border border-blue-100">
+                        <div class="gradient-bg p-2 rounded-full">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-medium text-primary">Excellent 6-Week Consistency</p>
+                            <p class="text-gray-600 text-sm">Average of 4.2 workouts per week over 6 weeks</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-gradient-light rounded-lg border border-blue-100">
+                        <div class="gradient-bg p-2 rounded-full">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-medium text-primary">Significant Strength Gains</p>
+                            <p class="text-gray-600 text-sm">25-40% improvement across all major lifts</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-gradient-light rounded-lg border border-blue-100">
+                        <div class="gradient-bg p-2 rounded-full">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-medium text-primary">Body Composition Improvement</p>
+                            <p class="text-gray-600 text-sm">5cm reduction in waist measurement, muscle gain in chest and arms</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('recommendationsContent').innerHTML = `
+                <div class="space-y-3">
+                    <div class="p-3 bg-gradient-light rounded-lg border border-blue-100">
+                        <p class="font-medium text-primary mb-1">Increase Training Volume</p>
+                        <p class="text-gray-600 text-sm">Consider adding one more workout day per week or increasing sets for compound lifts</p>
+                    </div>
+                    <div class="p-3 bg-gradient-light rounded-lg border border-blue-100">
+                        <p class="font-medium text-primary mb-1">Nutrition Optimization</p>
+                        <p class="text-gray-600 text-sm">Increase protein intake to 1.8g per kg of body weight to support continued muscle growth</p>
+                    </div>
+                    <div class="p-3 bg-gradient-light rounded-lg border border-blue-100">
+                        <p class="font-medium text-primary mb-1">Progressive Overload</p>
+                        <p class="text-gray-600 text-sm">Continue increasing weights by 2.5-5kg every 2 weeks for compound lifts</p>
+                    </div>
+                    <div class="p-3 bg-gradient-light rounded-lg border border-blue-100">
+                        <p class="font-medium text-primary mb-1">Recovery Focus</p>
+                        <p class="text-gray-600 text-sm">Add 1-2 active recovery sessions per week and ensure 7-8 hours of sleep nightly</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function generateDemoBadges() {
+            const badges = [
+                { name: '6-Week Warrior', icon: '🏆', color: 'from-yellow-400 to-amber-500' },
+                { name: 'Strength Master', icon: '💪', color: 'from-green-400 to-emerald-500' },
+                { name: 'Transformation King', icon: '🔥', color: 'from-orange-400 to-red-500' },
+                { name: 'Consistency Legend', icon: '⭐', color: 'from-blue-400 to-purple-500' },
+                { name: 'Progress Pro', icon: '🚀', color: 'from-purple-400 to-pink-500' }
+            ];
+            
+            const badgesContainer = document.getElementById('badges');
+            badgesContainer.innerHTML = badges.map(badge => `
+                <div class="badge bg-gradient-to-r ${badge.color} text-white px-4 py-2 rounded-full font-medium flex items-center gap-2 shadow-lg">
+                    <span class="text-lg">${badge.icon}</span>
+                    <span>${badge.name}</span>
+                </div>
+            `).join('');
+        }
+        
+        // ==================== UTILITY FUNCTIONS ====================
+        
+        function showStatus(message, type = 'info') {
+            const statusMessage = document.getElementById('statusMessage');
+            const statusText = document.getElementById('statusText');
+            const statusIcon = document.getElementById('statusIcon');
+            
+            if (statusMessage && statusText && statusIcon) {
+                statusText.textContent = message;
+                
+                // Set icon and color based on type
+                if (type === 'success') {
+                    statusMessage.className = 'fixed top-6 right-6 bg-white border-l-4 border-green-500 p-4 shadow-xl rounded-lg min-w-80 animate-slide-up z-50';
+                    statusIcon.innerHTML = '✅';
+                } else if (type === 'error') {
+                    statusMessage.className = 'fixed top-6 right-6 bg-white border-l-4 border-red-500 p-4 shadow-xl rounded-lg min-w-80 animate-slide-up z-50';
+                    statusIcon.innerHTML = '❌';
+                } else {
+                    statusMessage.className = 'fixed top-6 right-6 bg-white border-l-4 border-primary p-4 shadow-xl rounded-lg min-w-80 animate-slide-up z-50';
+                    statusIcon.innerHTML = 'ℹ️';
+                }
+                
+                statusMessage.classList.remove('hidden');
+                
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    statusMessage.classList.add('hidden');
+                }, 5000);
+            }
+        }
+        
+        // ==================== INITIALIZATION ====================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load user data from localStorage
+            loadUserData();
+            
+            // Setup logout functionality
+            setupLogout();
+            
+            // Setup mobile menu
+            const menuBtn = document.getElementById('menuBtn');
+            const mobileNav = document.getElementById('mobileNav');
+            if (menuBtn && mobileNav) {
+                menuBtn.addEventListener('click', () => {
+                    mobileNav.classList.toggle('hidden');
+                });
+            }
+            
+            // Initialize workout tracker
+            initializeWorkoutTracker();
+        });
+        
+        // Update when page becomes visible (if user switches tabs back)
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                loadUserData();
+            }
+        });
+    </script>
+</body>
+</html>

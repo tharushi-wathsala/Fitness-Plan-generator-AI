@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Workouts - FitnessAI - AI-Powered Workout Planning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#1E40AF',
+                        accent: '#10B981',
+                        ink: '#111827',
+                        gradient: {
+                            start: '#667eea',
+                            end: '#764ba2'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'pulse-soft': 'pulseSoft 2s infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'bounce-soft': 'bounceSoft 2s infinite',
+                        'shake': 'shake 0.5s ease-in-out'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.8' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        },
+                        bounceSoft: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' }
+                        },
+                        shake: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '10%, 30%, 50%, 70%, 90%': { transform: 'translateX(-5px)' },
+                            '20%, 40%, 60%, 80%': { transform: 'translateX(5px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hover-lift {
+            transition: all 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .workout-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+        }
+        
+        .workout-card:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .delete-btn {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 10px 16px;
+        }
+        
+        .delete-btn:hover {
+            transform: scale(1.05);
+            background-color: #ef4444 !important;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+        
+        .progress-btn {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 10px 16px;
+        }
+        
+        .progress-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .view-btn {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 10px 16px;
+            background-color: #f3f4f6;
+        }
+        
+        .view-btn:hover {
+            transform: translateY(-2px);
+            background-color: #e5e7eb;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .primary-btn {
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 12px 24px;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+        
+        .stat-card {
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tag {
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .workout-header {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .modal-content {
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .action-buttons {
+            gap: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .action-buttons button {
+                width: 100%;
+                text-align: center;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen">
+    <!-- Header/Nav -->
+    <header class="bg-white/80 glass-effect shadow-sm border-b border-gray-200/50 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center gap-3">
+                    <button id="menuBtn" class="md:hidden p-2 rounded-lg hover:bg-gray-100/50 transition-all duration-200" aria-label="Open Menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <div class="bg-gradient-to-r from-gradient-start to-gradient-end p-2 rounded-xl">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <h1 class="text-2xl font-bold text-ink">Fitness<span class="gradient-text font-extrabold">AI</span></h1>
+                    </div>
+                </div>
+                <nav id="topNav" class="hidden md:flex gap-6 items-center text-sm">
+                    <a href="index.html" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Dashboard</a>
+                    <a href="goal.html" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Goal Setting</a>
+                    <a href="plan.html" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Workout Plan</a>
+                    <a href="progress.html" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Progress</a>
+                    
+                    <a href="workouts.html" class="text-primary bg-blue-50 font-semibold px-3 py-2 rounded-lg transition-all duration-200">My Workouts</a>
+                    
+                    <!-- User Info Section -->
+                    <div id="userSection" class="flex items-center gap-3">
+                        <a href="profile.html" class="block no-underline text-inherit">
+    <div class="flex items-center gap-2 bg-gray-50 rounded-full pl-3 pr-1 py-1 cursor-pointer">
+        <span id="userName" class="font-semibold text-primary text-sm"></span>
+        <div class="gradient-bg p-2 rounded-full">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+            </svg>
+        </div>
+    </div>
+</a>
+
+                        <button id="logoutNav" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm transition-all duration-200 hover-lift">Logout</button>
+                    </div>
+                </nav>
+            </div>
+            <div id="mobileNav" class="md:hidden hidden pb-4 animate-slide-up">
+                <div class="flex flex-col gap-1 bg-white/80 rounded-xl p-4 glass-effect">
+                    <a href="index.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">Dashboard</a>
+                    <a href="goal.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">Goal Setting</a>
+                    <a href="plan.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">Workout Plan</a>
+                    <a href="progress.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">Progress</a>
+                    <a href="profile.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">My Profile</a>
+                    <a href="workouts.html" class="px-4 py-3 rounded-lg bg-blue-50 text-primary font-semibold transition-colors duration-200">My Workouts</a>
+                    <div class="border-t border-gray-200 pt-3 mt-3">
+                        <div class="flex items-center gap-2 px-4 py-2">
+                            <div class="bg-gradient-to-r from-gradient-start to-gradient-end p-1 rounded-full">
+                                <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-sm font-semibold text-primary">User</span>
+                        </div>
+                        <button id="mobileLogoutBtn" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors duration-200">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="mb-8 animate-fade-in">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold text-ink mb-2">My Workouts</h1>
+                    <p class="text-xl text-gray-600">Your complete workout history and AI-generated fitness plans</p>
+                </div>
+                <div class="flex gap-3">
+                    <a href="goal.html" class="bg-gradient-to-r from-gradient-start to-gradient-end text-white px-6 py-3 rounded-xl font-semibold hover-lift transition-all duration-200 shadow-lg flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        New Workout
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white/80 glass-effect rounded-2xl p-6 shadow-lg border border-gray-200/50 hover-lift transition-all duration-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-blue-600 mb-1">Total Workouts</p>
+                        <p class="text-3xl font-bold text-blue-900" id="totalWorkouts">0</p>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-xl">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white/80 glass-effect rounded-2xl p-6 shadow-lg border border-gray-200/50 hover-lift transition-all duration-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-green-600 mb-1">This Month</p>
+                        <p class="text-3xl font-bold text-green-900" id="monthlyWorkouts">0</p>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-xl">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white/80 glass-effect rounded-2xl p-6 shadow-lg border border-gray-200/50 hover-lift transition-all duration-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-amber-600 mb-1">Favorite Type</p>
+                        <p class="text-3xl font-bold text-amber-900" id="favoriteType">-</p>
+                    </div>
+                    <div class="bg-amber-100 p-3 rounded-xl">
+                        <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workout History Section -->
+        <div class="bg-white/80 glass-effect rounded-2xl shadow-lg p-8 animate-fade-in border border-gray-200/50">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-ink">Workout History</h2>
+                <div class="flex gap-3 mt-3 md:mt-0">
+                    <div class="relative">
+                        <select id="sortBy" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="name">By Name</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="workoutsStatus" class="mb-4 text-sm text-gray-500"></div>
+            
+            <div id="workoutList" class="space-y-4">
+                <!-- Workout items will be dynamically inserted here -->
+            </div>
+            
+            <div id="emptyState" class="text-center py-12 hidden">
+                <div class="mx-auto w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                    <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">No workouts yet</h3>
+                <p class="text-gray-500 mb-6">Start your fitness journey by creating your first AI-generated workout plan.</p>
+                <a href="goal.html" class="bg-gradient-to-r from-gradient-start to-gradient-end text-white px-6 py-3 rounded-xl font-semibold hover-lift transition-all duration-200 shadow-lg inline-flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    Create Your First Workout
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 animate-slide-up">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="bg-red-100 p-2 rounded-lg">
+                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-ink">Delete Workout Plan</h3>
+            </div>
+            <p class="text-gray-600 mb-6">Are you sure you want to delete "<span id="deletePlanName" class="font-semibold"></span>"? This action cannot be undone.</p>
+            <div class="flex justify-end gap-3">
+                <button id="cancelDelete" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm transition-all duration-200">
+                    Cancel
+                </button>
+                <button id="confirmDelete" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm transition-all duration-200 delete-btn flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    Delete Plan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white/80 border-t border-gray-200/50 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center gap-2 mb-4">
+                    <div class="bg-gradient-to-r from-gradient-start to-gradient-end p-2 rounded-lg">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-lg font-bold text-ink">Fitness<span class="gradient-text font-extrabold">AI</span></span>
+                </div>
+                <p class="text-sm text-gray-600 mb-2">AI-Powered Workout Planning System</p>
+                <p class="text-xs text-gray-500">Built with modern technologies for your fitness success</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:5000/api";
+
+        // ==================== USER AUTHENTICATION MANAGEMENT ====================
+        
+        async function loadCurrentUser() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/check-session`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    if (data.status === 'authenticated') {
+                        updateUserName(data.name || data.email || 'User');
+                        console.log('User loaded:', data.name || data.email);
+                    } else {
+                        loadUserFromLocalStorage();
+                    }
+                } else {
+                    loadUserFromLocalStorage();
+                }
+            } catch (error) {
+                console.error('Error loading current user:', error);
+                loadUserFromLocalStorage();
+            }
+        }
+
+        function loadUserFromLocalStorage() {
+            const fitnessUser = JSON.parse(localStorage.getItem('fitnessUser') || 'null');
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            const userData = fitnessUser || user;
+            
+            if (userData) {
+                updateUserName(userData.name || userData.email || 'User');
+                console.log('User loaded from localStorage:', userData.name || userData.email);
+            } else {
+                updateUserName('User');
+            }
+        }
+
+        function updateUserName(name) {
+            const userNameElement = document.getElementById('userName');
+            const mobileUserNameElement = document.querySelector('#mobileNav .text-sm.font-semibold.text-primary');
+            
+            if (userNameElement) {
+                userNameElement.textContent = name;
+            }
+            
+            if (mobileUserNameElement) {
+                mobileUserNameElement.textContent = name;
+            }
+        }
+
+        function setupLogout() {
+            const logoutNav = document.getElementById('logoutNav');
+            const mobileLogoutBtn = document.getElementById('mobileLogoutBtn');
+            
+            const handleLogout = async () => {
+                try {
+                    await fetch(`${API_BASE_URL}/logout`, {
+                        method: 'POST',
+                        credentials: 'include'
+                    });
+                } catch (err) {
+                    console.log('Backend logout failed:', err);
+                }
+                
+                localStorage.removeItem('fitnessUser');
+                localStorage.removeItem('user');
+                localStorage.removeItem('lastPlan');
+                localStorage.removeItem('selectedWorkoutPlan');
+                localStorage.removeItem('selectedPlanId');
+                localStorage.removeItem('selectedPlanName');
+                
+                showStatus('Logged out successfully', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            };
+            
+            if (logoutNav) logoutNav.addEventListener('click', handleLogout);
+            if (mobileLogoutBtn) mobileLogoutBtn.addEventListener('click', handleLogout);
+        }
+
+        // ==================== WORKOUTS MANAGEMENT ====================
+        
+        const workoutList = document.getElementById('workoutList');
+        const emptyState = document.getElementById('emptyState');
+        const sortBy = document.getElementById('sortBy');
+        const deleteModal = document.getElementById('deleteModal');
+        const cancelDelete = document.getElementById('cancelDelete');
+        const confirmDelete = document.getElementById('confirmDelete');
+        const deletePlanName = document.getElementById('deletePlanName');
+
+        let allWorkouts = [];
+        let filteredWorkouts = [];
+        let planToDelete = null;
+
+        if (workoutList) {
+            async function loadWorkouts() {
+                try {
+                    // Show loading state
+                    workoutList.innerHTML = `
+                        <div class="flex justify-center items-center py-12">
+                            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                        </div>
+                    `;
+
+                    // Fetch all plans
+                    const res = await fetch(`${API_BASE_URL}/get-plans`, { 
+                        method: 'GET', 
+                        credentials: 'include' 
+                    });
+                    const data = await res.json();
+
+                    workoutList.innerHTML = ''; // clear existing
+
+                    const statusEl = document.getElementById('workoutsStatus');
+
+                    if (data.status === 'success' && Array.isArray(data.plans)) {
+                        allWorkouts = data.plans;
+                        
+                        if (!allWorkouts.length) {
+                            workoutList.classList.add('hidden');
+                            emptyState.classList.remove('hidden');
+                            if (statusEl) statusEl.textContent = 'No workouts found.';
+                        } else {
+                            workoutList.classList.remove('hidden');
+                            emptyState.classList.add('hidden');
+                            applyFiltersAndSort();
+                            updateStats(allWorkouts);
+                            if (statusEl) statusEl.textContent = `Showing ${allWorkouts.length} workout plan${allWorkouts.length > 1 ? 's' : ''}`;
+                        }
+
+                    } else {
+                        if (statusEl) statusEl.textContent = 'Failed to load workouts.';
+                        workoutList.classList.add('hidden');
+                        emptyState.classList.remove('hidden');
+                    }
+
+                } catch (err) {
+                    console.error('Error loading workouts:', err);
+                    const statusEl = document.getElementById('workoutsStatus');
+                    if (statusEl) statusEl.textContent = 'Failed to load workouts.';
+                    workoutList.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                }
+            }
+
+            function applyFiltersAndSort() {
+                // No type filter anymore, so all workouts are shown
+                filteredWorkouts = [...allWorkouts];
+                
+                // Apply sorting
+                const sortOption = sortBy.value;
+                filteredWorkouts.sort((a, b) => {
+                    if (sortOption === 'newest') {
+                        return new Date(b.created_date) - new Date(a.created_date);
+                    } else if (sortOption === 'oldest') {
+                        return new Date(a.created_date) - new Date(b.created_date);
+                    } else if (sortOption === 'name') {
+                        return (a.goal || 'Workout Plan').localeCompare(b.goal || 'Workout Plan');
+                    }
+                    return 0;
+                });
+                
+                renderWorkouts();
+            }
+
+            function renderWorkouts() {
+                workoutList.innerHTML = '';
+                
+                filteredWorkouts.forEach(plan => {
+                    const workoutCard = document.createElement('div');
+                    workoutCard.className = 'workout-card rounded-2xl p-6 cursor-pointer';
+                    
+                    let formattedDate = '';
+                    if (plan.created_date) {
+                        try {
+                            formattedDate = new Date(plan.created_date).toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric'
+                            });
+                        } catch (e) {
+                            formattedDate = plan.created_date;
+                        }
+                    }
+                    
+                    // Determine workout type for color
+                    const goal = plan.goal?.toLowerCase() || '';
+                    const planText = plan.generated_plan?.toLowerCase() || '';
+                    let type = 'general';
+                    let typeColor = 'blue';
+                    
+                    if (goal.includes('strength') || goal.includes('muscle') || 
+                        planText.includes('strength') || planText.includes('weight')) {
+                        type = 'strength';
+                        typeColor = 'red';
+                    } else if (goal.includes('cardio') || goal.includes('endurance') || 
+                               planText.includes('cardio') || planText.includes('running')) {
+                        type = 'cardio';
+                        typeColor = 'green';
+                    } else if (goal.includes('flexibility') || goal.includes('yoga') || 
+                               planText.includes('stretch') || planText.includes('yoga')) {
+                        type = 'flexibility';
+                        typeColor = 'purple';
+                    } else if (goal.includes('hiit') || goal.includes('interval') || 
+                               planText.includes('hiit') || planText.includes('interval')) {
+                        type = 'hiit';
+                        typeColor = 'orange';
+                    }
+                    
+                    workoutCard.innerHTML = `
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 p-6 animate-fade-in">
+        <!-- Header Section -->
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-6">
+            <div class="flex-1">
+                <h3 class="text-2xl font-semibold text-ink mb-2">${plan.goal || 'Workout Plan'}</h3>
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary/10 text-primary border border-primary/20 animate-pulse-soft">
+                        ${type}
+                    </span>
+                    <span class="text-sm text-gray-500 font-medium flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        ${formattedDate}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap gap-3 pt-4 border-t border-gray-100">
+            <button class="track-progress-btn inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-gradient-start to-gradient-end hover:from-primary hover:to-secondary text-white font-medium rounded-lg transition-all duration-300 shadow-sm hover:shadow-md hover:scale-105 animate-float" 
+                    data-plan-id="${plan.id}" 
+                    data-plan-name="${plan.goal || 'Workout Plan'}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                Track Progress
+            </button>
+            
+            <button class="view-plan-btn view-btn inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-300 text-ink hover:bg-primary/5 hover:border-primary font-medium rounded-lg transition-all duration-200 hover:scale-105" 
+                    data-plan-id="${plan.id}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                View Details
+            </button>
+            
+            <button class="delete-plan-btn delete-btn inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 font-medium rounded-lg transition-all duration-200 hover:scale-105 ml-auto" 
+                    data-plan-id="${plan.id}" 
+                    data-plan-name="${plan.goal || 'Workout Plan'}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+                Delete
+            </button>
+        </div>
+    </div>
+`;
+                    
+                    workoutList.appendChild(workoutCard);
+                });
+
+
+                
+                
+                // Add event listeners to buttons
+                document.querySelectorAll('.track-progress-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const planId = this.getAttribute('data-plan-id');
+                        const planName = this.getAttribute('data-plan-name');
+                        trackWorkoutProgress(planId, planName);
+                    });
+                });
+                
+                document.querySelectorAll('.view-plan-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const planId = this.getAttribute('data-plan-id');
+        const plan = filteredWorkouts.find(p => p.id == planId);
+        if (plan) {
+            // Parse the generated_plan if it contains JSON
+            if (plan.generated_plan && typeof plan.generated_plan === 'string') {
+                try {
+                    const planData = JSON.parse(plan.generated_plan);
+                    plan.generated_plan = planData.plan_text; // Extract the HTML
+                } catch (error) {
+                    console.error('Error parsing plan JSON:', error);
+                    // Keep the original value if parsing fails
+                }
+            }
+            viewWorkoutPlan(plan);
+        }
+    });
+});
+                
+                document.querySelectorAll('.delete-plan-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const planId = this.getAttribute('data-plan-id');
+                        const planName = this.getAttribute('data-plan-name');
+                        showDeleteConfirmation(planId, planName);
+                    });
+                });
+                
+                // Add click event to workout cards
+                document.querySelectorAll('.workout-card').forEach((card, index) => {
+                    card.addEventListener('click', function() {
+                        viewWorkoutPlan(filteredWorkouts[index]);
+                    });
+                });
+            }
+
+            function trackWorkoutProgress(planId, planName) {
+                try {
+                    const plan = filteredWorkouts.find(p => p.id == planId);
+                    if (!plan) {
+                        showStatus('Workout plan not found', 'error');
+                        return;
+                    }
+
+                    // Create a structured workout plan object for the progress page
+                    const workoutPlanForProgress = {
+                        success: true,
+                        plan_data: {
+                            plan_text: plan.generated_plan || '',
+                            structured_plan: {
+                                overview: plan.goal || 'Workout Plan',
+                                weekly_schedule: "Custom schedule",
+                                exercises: []
+                            },
+                            metadata: {
+                                goal: plan.goal || '',
+                                preferences: {},
+                                analysis: {
+                                    workout_focus: 'general',
+                                    recommended_frequency: 3
+                                },
+                                generated_at: plan.created_date || new Date().toISOString(),
+                                duration_weeks: 4,
+                                weekly_frequency: 3
+                            },
+                            summary: {
+                                focus: plan.goal || 'General Fitness',
+                                frequency: "3 days/week",
+                                duration: "4 weeks",
+                                total_exercises: 0,
+                                exercise_categories: {},
+                                progression_type: "Linear",
+                                priority: "Consistency"
+                            },
+                            safety_notes: [
+                                "Always consult with a healthcare professional before starting any new exercise program",
+                                "Listen to your body and rest when needed",
+                                "Maintain proper form to prevent injuries"
+                            ]
+                        }
+                    };
+
+                    // Store the selected workout plan in localStorage
+                    localStorage.setItem('selectedWorkoutPlan', JSON.stringify(workoutPlanForProgress));
+                    localStorage.setItem('selectedPlanId', planId);
+                    localStorage.setItem('selectedPlanName', planName);
+
+                    showStatus(`Loading "${planName}" for progress tracking...`, 'success');
+
+                    // Redirect to progress page after a short delay
+                    setTimeout(() => {
+                        window.location.href = 'progress.html';
+                    }, 1000);
+
+                } catch (error) {
+                    console.error('Error preparing workout plan for progress tracking:', error);
+                    showStatus('Failed to load workout plan for progress tracking', 'error');
+                }
+            }
+
+            function viewWorkoutPlan(plan) {
+                // Create a modal to display the full workout plan
+                const modal = document.createElement('div');
+                modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50';
+                modal.innerHTML = `
+                    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                        <div class="sticky top-0 bg-white border-b border-gray-200 p-6 rounded-t-2xl flex justify-between items-center">
+                            <h3 class="text-xl font-bold text-ink">${plan.goal || 'Workout Plan'}</h3>
+                            <button class="close-modal text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="p-6">
+                            <div class="mb-4">
+                                <p class="text-gray-600 whitespace-pre-wrap">${plan.generated_plan || 'No plan details available.'}</p>
+                            </div>
+                            <div class="flex justify-end gap-3 mt-6">
+                                <button class="track-from-modal-btn bg-gradient-to-r from-accent to-green-600 hover:from-green-500 hover:to-green-700 text-white px-4 py-2 rounded-lg text-sm transition-all duration-200 progress-btn flex items-center gap-2" data-plan-id="${plan.id}" data-plan-name="${plan.goal || 'Workout Plan'}">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                    </svg>
+                                    Track Progress
+                                </button>
+                                <button class="close-modal bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm transition-all duration-200">
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                
+                // Close modal functionality
+                modal.querySelector('.close-modal').addEventListener('click', () => {
+                    modal.remove();
+                });
+                
+                // Track progress from modal
+                modal.querySelector('.track-from-modal-btn').addEventListener('click', () => {
+                    const planId = modal.querySelector('.track-from-modal-btn').getAttribute('data-plan-id');
+                    const planName = modal.querySelector('.track-from-modal-btn').getAttribute('data-plan-name');
+                    modal.remove();
+                    trackWorkoutProgress(planId, planName);
+                });
+                
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.remove();
+                    }
+                });
+            }
+
+            function showDeleteConfirmation(planId, planName) {
+                planToDelete = planId;
+                deletePlanName.textContent = planName;
+                
+                // Show the modal
+                deleteModal.classList.remove('hidden');
+            }
+
+            async function deleteWorkoutPlan(planId) {
+                try {
+                    // Show loading state
+                    confirmDelete.innerHTML = `
+                        <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                        Deleting...
+                    `;
+                    confirmDelete.disabled = true;
+
+                    // Send delete request to backend
+                    const response = await fetch(`${API_BASE_URL}/delete-plan/${planId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        credentials: 'include'
+                    });
+
+                    const result = await response.json();
+
+                    if (result.status === 'success') {
+                        showStatus('Workout plan deleted successfully', 'success');
+                        
+                        // Remove the plan from the local array
+                        allWorkouts = allWorkouts.filter(plan => plan.id != planId);
+                        
+                        // Re-render the workout list
+                        applyFiltersAndSort();
+                        
+                        // Close the modal
+                        deleteModal.classList.add('hidden');
+                    } else {
+                        throw new Error(result.message || 'Failed to delete workout plan');
+                    }
+
+                } catch (error) {
+                    console.error('Error deleting workout plan:', error);
+                    showStatus('Failed to delete workout plan', 'error');
+                    
+                    // Shake the modal to indicate error
+                    deleteModal.querySelector('.bg-white').classList.add('animate-shake');
+                    setTimeout(() => {
+                        deleteModal.querySelector('.bg-white').classList.remove('animate-shake');
+                    }, 500);
+                } finally {
+                    // Reset button state
+                    confirmDelete.innerHTML = `
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        Delete Plan
+                    `;
+                    confirmDelete.disabled = false;
+                }
+            }
+
+            function updateStats(workouts) {
+                // Update the stats cards
+                document.getElementById('totalWorkouts').textContent = workouts.length;
+                
+                // Calculate monthly workouts
+                const currentMonth = new Date().getMonth();
+                const currentYear = new Date().getFullYear();
+                const monthlyWorkouts = workouts.filter(workout => {
+                    const workoutDate = new Date(workout.created_date);
+                    return workoutDate.getMonth() === currentMonth && workoutDate.getFullYear() === currentYear;
+                });
+                document.getElementById('monthlyWorkouts').textContent = monthlyWorkouts.length;
+                
+                // Determine favorite workout type
+                const typeCounts = {};
+                workouts.forEach(workout => {
+                    const goal = workout.goal?.toLowerCase() || '';
+                    const planText = workout.generated_plan?.toLowerCase() || '';
+                    
+                    let type = 'General';
+                    if (goal.includes('strength') || goal.includes('muscle') || 
+                        planText.includes('strength') || planText.includes('weight')) {
+                        type = 'Strength';
+                    } else if (goal.includes('cardio') || goal.includes('endurance') || 
+                               planText.includes('cardio') || planText.includes('running')) {
+                        type = 'Cardio';
+                    } else if (goal.includes('flexibility') || goal.includes('yoga') || 
+                               planText.includes('stretch') || planText.includes('yoga')) {
+                        type = 'Flexibility';
+                    } else if (goal.includes('hiit') || goal.includes('interval') || 
+                               planText.includes('hiit') || planText.includes('interval')) {
+                        type = 'HIIT';
+                    }
+                    
+                    typeCounts[type] = (typeCounts[type] || 0) + 1;
+                });
+                
+                let favoriteType = '-';
+                let maxCount = 0;
+                for (const [type, count] of Object.entries(typeCounts)) {
+                    if (count > maxCount) {
+                        maxCount = count;
+                        favoriteType = type;
+                    }
+                }
+                
+                document.getElementById('favoriteType').textContent = favoriteType;
+            }
+
+            // Initialize event listeners for sorting
+            sortBy.addEventListener('change', applyFiltersAndSort);
+
+            // Delete modal event listeners
+            cancelDelete.addEventListener('click', () => {
+                deleteModal.classList.add('hidden');
+                planToDelete = null;
+            });
+
+            confirmDelete.addEventListener('click', () => {
+                if (planToDelete) {
+                    deleteWorkoutPlan(planToDelete);
+                }
+            });
+
+            // Close modal when clicking outside
+            deleteModal.addEventListener('click', (e) => {
+                if (e.target === deleteModal) {
+                    deleteModal.classList.add('hidden');
+                    planToDelete = null;
+                }
+            });
+
+            loadWorkouts();
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+
+        function showStatus(message, type = 'info') {
+            const statusMessage = document.createElement('div');
+            statusMessage.className = `fixed top-6 right-6 bg-white border-l-4 p-4 shadow-xl rounded-lg min-w-80 animate-slide-up z-50 ${
+                type === 'success' ? 'border-green-500' : 
+                type === 'error' ? 'border-red-500' : 'border-primary'
+            }`;
+            
+            statusMessage.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="flex-shrink-0 mt-0.5">
+                        ${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-gray-900">${message}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(statusMessage);
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                if (statusMessage.parentElement) {
+                    statusMessage.remove();
+                }
+            }, 5000);
+        }
+
+        // ==================== INITIALIZATION ====================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load current user name
+            loadCurrentUser();
+            
+            // Setup logout functionality
+            setupLogout();
+            
+            // Setup mobile menu
+            const menuBtn = document.getElementById('menuBtn');
+            const mobileNav = document.getElementById('mobileNav');
+            if (menuBtn && mobileNav) {
+                menuBtn.addEventListener('click', () => {
+                    mobileNav.classList.toggle('hidden');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

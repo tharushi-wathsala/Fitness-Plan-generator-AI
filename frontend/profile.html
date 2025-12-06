@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitnessAI - Profile with Smart Reminders</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .input-focus:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .btn-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .checkbox-custom {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #d1d5db;
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        
+        .checkbox-custom:checked {
+            background-color: #3b82f6;
+            border-color: #3b82f6;
+        }
+        
+        .checkbox-custom:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 14px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .profile-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .profile-card:hover {
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+        }
+        
+        .profile-card.active {
+            border-color: #3b82f6;
+            background-color: #f0f9ff;
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .stat-card:hover::before {
+            left: 100%;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .reminder-item {
+            transition: all 0.3s ease;
+        }
+        
+        .reminder-item:hover {
+            transform: translateX(5px);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .reminder-active {
+            border-left: 4px solid #10b981;
+        }
+        
+        .reminder-inactive {
+            border-left: 4px solid #6b7280;
+        }
+        
+        .notification-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            max-width: 380px;
+            z-index: 1000;
+            transform: translateX(400px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            border-left: 5px solid;
+        }
+        
+        .notification-toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        
+        .notification-toast.workout {
+            border-left-color: #3b82f6;
+        }
+        
+        .notification-toast.hydration {
+            border-left-color: #06b6d4;
+        }
+        
+        .notification-toast.meal {
+            border-left-color: #f59e0b;
+        }
+        
+        .notification-toast.stretch {
+            border-left-color: #10b981;
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: #e5e7eb;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            width: 100%;
+            animation: progress 8s linear forwards;
+        }
+        
+        @keyframes progress {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #3b82f6;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+        
+        .sound-toggle {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        
+        .sound-toggle:hover {
+            transform: scale(1.1);
+        }
+        
+        .sound-toggle.muted {
+            background: #f3f4f6;
+        }
+        
+        .reminder-demo {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        
+        .test-notification-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .test-notification-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-loading {
+            position: relative;
+            pointer-events: none;
+            opacity: 0.8;
+        }
+        
+        .btn-loading .btn-text {
+            visibility: hidden;
+        }
+        
+        .btn-loading::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            margin: auto;
+            border: 3px solid transparent;
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 1s ease infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex flex-col">
+    <!-- Sound Toggle -->
+    <div class="sound-toggle" id="soundToggle" title="Toggle notification sound">
+        <i class="fas fa-volume-up text-blue-600"></i>
+    </div>
+
+    <!-- Header/Nav -->
+    <header class="bg-white/80 backdrop-blur-sm shadow-sm border-b border-gray-200/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center gap-3">
+                    <button id="menuBtn" class="md:hidden p-2 rounded-lg hover:bg-gray-100/50 transition-all duration-200">
+                        <i class="fas fa-bars text-gray-600"></i>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <div class="gradient-bg rounded-xl p-2">
+                            <i class="fas fa-dumbbell text-white text-xl"></i>
+                        </div>
+                        <h1 class="text-2xl font-bold text-gray-900">Fitness<span class="text-blue-600">AI</span></h1>
+                    </div>
+                </div>
+                <nav class="hidden md:flex gap-6 items-center text-sm">
+                    <a href="index.html" class="text-gray-600 hover:text-blue-600 transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Dashboard</a>
+                    <a href="goal.html" class="text-gray-600 hover:text-blue-600 transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Goal Setting</a>
+                    <a href="plan.html" class="text-gray-600 hover:text-blue-600 transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Workout Plan</a>
+                    <a href="progress.html" class="text-gray-600 hover:text-blue-600 transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Progress</a>
+                    
+                    <!-- Logged In Navigation -->
+                    <div id="loggedInNav" class="hidden flex items-center gap-5">
+                        
+                        <a href="workouts.html" class="text-gray-600 hover:text-blue-600 transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">My Workouts</a>
+                        <div class="flex items-center gap-2 bg-gray-50 rounded-full pl-3 pr-1 py-1 relative">
+                            <span id="userName" class="font-semibold text-blue-600 text-sm"></span>
+                            <div class="gradient-bg p-2 rounded-full">
+                                <i class="fas fa-user text-white text-xs"></i>
+                            </div>
+                            <div id="notificationBadge" class="notification-badge hidden">0</div>
+                        </div>
+                        <button id="logoutNav" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm transition-all duration-200 btn-hover">Logout</button>
+                    </div>
+                    
+                    <!-- Logged Out Navigation -->
+                    <div id="loggedOutNav" class="hidden flex items-center gap-5">
+                        <a href="login.html" class="text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200">Login</a>
+                        <a href="register.html" class="gradient-bg text-white px-6 py-2 rounded-lg font-medium btn-hover transition-all duration-200">Get Started</a>
+                    </div>
+                </nav>
+            </div>
+            <div id="mobileNav" class="md:hidden hidden pb-4">
+                <div class="flex flex-col gap-1 bg-white/80 rounded-xl p-4 glass-effect">
+                    <a href="index.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">Dashboard</a>
+                    <a href="goal.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">Goal Setting</a>
+                    <a href="plan.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">Workout Plan</a>
+                    <a href="progress.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">Progress</a>
+                    
+                    <!-- Mobile Logged In Navigation -->
+                    <div id="loggedInNavMobile" class="hidden flex flex-col gap-2 border-t border-gray-200 pt-3 mt-3">
+                        <a href="profile.html" class="px-4 py-3 rounded-lg bg-blue-50 text-blue-600 font-semibold transition-colors duration-200">My Profile</a>
+                        <a href="workouts.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">My Workouts</a>
+                        <div class="px-4 py-2 text-sm font-semibold text-blue-600 flex items-center gap-2" id="userNameMobile">
+                            <div class="gradient-bg p-1 rounded-full">
+                                <i class="fas fa-user text-white text-xs"></i>
+                            </div>
+                        </div>
+                        <button id="logoutNavMobile" class="text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors duration-200">Logout</button>
+                    </div>
+                    
+                    <!-- Mobile Logged Out Navigation -->
+                    <div id="loggedOutNavMobile" class="hidden flex flex-col gap-2 border-t border-gray-200 pt-3 mt-3">
+                        <a href="login.html" class="px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 rounded-lg transition-colors duration-200">Login</a>
+                        <a href="register.html" class="px-4 py-2 text-sm bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg font-medium text-center btn-hover">Get Started</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-8">
+        <div class="max-w-6xl mx-auto">
+            <!-- Profile Header -->
+            <div class="bg-white rounded-2xl shadow-lg p-8 mb-8 slide-in">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <h1 class="text-3xl font-bold text-gray-900 mb-2">Profile Settings</h1>
+                        <p class="text-gray-600 text-lg">Manage your personal information and fitness preferences</p>
+                    </div>
+                    <div class="relative">
+                        <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center shadow-lg">
+                            <span class="text-2xl font-bold text-white" id="profileInitials">U</span>
+                        </div>
+                        <div class="absolute -bottom-2 -right-2 bg-white rounded-full p-2 shadow-lg border border-gray-200">
+                            <i class="fas fa-camera text-blue-600 text-sm"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Profile Form -->
+                <div class="lg:col-span-2 space-y-8">
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden slide-in">
+                        <div class="gradient-bg p-6 text-white">
+                            <h2 class="text-xl font-semibold flex items-center">
+                                <i class="fas fa-user-edit mr-3"></i>
+                                Personal Information
+                            </h2>
+                        </div>
+                        
+                        <form id="profileForm" class="p-8 space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="name" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                        <i class="fas fa-user text-gray-400 mr-2"></i>
+                                        Full Name
+                                    </label>
+                                    <input type="text" id="name" name="name" required 
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus transition-all duration-200"
+                                           placeholder="Enter your full name">
+                                </div>
+
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                        <i class="fas fa-envelope text-gray-400 mr-2"></i>
+                                        Email Address
+                                    </label>
+                                    <input type="email" id="email" name="email" disabled
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 text-gray-500 cursor-not-allowed"
+                                           placeholder="Email cannot be changed">
+                                    <p class="text-xs text-gray-500 mt-2 flex items-center">
+                                        <i class="fas fa-info-circle mr-1"></i>
+                                        Email address cannot be modified for security reasons
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="age" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                        <i class="fas fa-birthday-cake text-gray-400 mr-2"></i>
+                                        Age
+                                    </label>
+                                    <input type="number" id="age" name="age" min="16" max="100"
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus transition-all duration-200"
+                                           placeholder="Enter your age">
+                                </div>
+
+                                <div>
+                                    <label for="weight" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                        <i class="fas fa-weight text-gray-400 mr-2"></i>
+                                        Weight (kg)
+                                    </label>
+                                    <input type="number" id="weight" name="weight" min="30" max="200" step="0.1"
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus transition-all duration-200"
+                                           placeholder="Enter your weight">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="height" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                        <i class="fas fa-ruler-vertical text-gray-400 mr-2"></i>
+                                        Height (cm)
+                                    </label>
+                                    <input type="number" id="height" name="height" min="100" max="250"
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus transition-all duration-200"
+                                           placeholder="Enter your height">
+                                </div>
+
+                                <div>
+                                    <label for="gender" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                        <i class="fas fa-venus-mars text-gray-400 mr-2"></i>
+                                        Gender
+                                    </label>
+                                    <select id="gender" name="gender"
+                                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus transition-all duration-200">
+                                        <option value="">Select Gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                        <option value="prefer-not-to-say">Prefer not to say</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                    <i class="fas fa-running text-gray-400 mr-2"></i>
+                                    Fitness Level
+                                </label>
+                                <select id="fitness_level" name="fitness_level" required 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus transition-all duration-200">
+                                    <option value="beginner">Beginner - New to regular exercise</option>
+                                    <option value="intermediate">Intermediate - Some experience with workouts</option>
+                                    <option value="advanced">Advanced - Consistent training experience</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                    <i class="fas fa-bullseye text-gray-400 mr-2"></i>
+                                    Primary Fitness Goal
+                                </label>
+                                <select id="fitness_goal" name="fitness_goal"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus transition-all duration-200">
+                                    <option value="weight_loss">Weight Loss</option>
+                                    <option value="muscle_gain">Muscle Gain</option>
+                                    <option value="endurance">Endurance & Stamina</option>
+                                    <option value="strength">Strength Training</option>
+                                    <option value="general_fitness">General Fitness</option>
+                                    <option value="sports_performance">Sports Performance</option>
+                                </select>
+                            </div>
+
+                            <div class="flex gap-4 pt-6 border-t border-gray-200">
+                                <button type="submit" id="updateProfileBtn" class="flex-1 gradient-bg text-white py-4 px-6 rounded-lg font-semibold btn-hover flex items-center justify-center">
+                                    <span class="btn-text">
+                                        <i class="fas fa-save mr-2"></i>
+                                        Update Profile
+                                    </span>
+                                </button>
+                                <a href="index.html" class="flex-1 bg-gray-100 text-gray-700 py-4 px-6 rounded-lg font-semibold text-center btn-hover flex items-center justify-center">
+                                    <i class="fas fa-times mr-2"></i>
+                                    Cancel
+                                </a>
+                            </div>
+                            
+                            <div id="profileStatus" class="mt-4 p-4 rounded-lg hidden">
+                                <!-- Status messages will appear here -->
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Enhanced Reminders Section -->
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden slide-in">
+                        <div class="gradient-bg p-6 text-white">
+                            <h2 class="text-xl font-semibold flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <i class="fas fa-bell mr-3"></i>
+                                    Smart Workout Reminders
+                                </div>
+                                <button id="addReminderBtn" class="bg-white/20 hover:bg-white/30 text-white py-2 px-4 rounded-lg text-sm transition-all duration-200 flex items-center">
+                                    <i class="fas fa-plus mr-2"></i>
+                                    Add Reminder
+                                </button>
+                            </h2>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div id="remindersList" class="space-y-4 mb-6 mt-6">
+                                <!-- Reminders will be dynamically added here -->
+                                <div class="text-center py-8 text-gray-500" id="noRemindersMessage">
+                                    <i class="fas fa-bell-slash text-4xl mb-4"></i>
+                                    <p>No reminders set yet</p>
+                                    <p class="text-sm mt-2">Add your first reminder to stay on track with your workouts</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Add Reminder Form (Initially Hidden) -->
+                            <div id="addReminderForm" class="hidden bg-gray-50 p-6 rounded-lg border border-gray-200">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">Add New Reminder</h3>
+                                <form id="reminderForm" class="space-y-4">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label for="reminderTitle" class="block text-sm font-medium text-gray-700 mb-2">Reminder Title</label>
+                                            <input type="text" id="reminderTitle" name="title" required 
+                                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus"
+                                                   placeholder="e.g., Morning Workout">
+                                        </div>
+                                        <div>
+                                            <label for="reminderTime" class="block text-sm font-medium text-gray-700 mb-2">Time</label>
+                                            <input type="time" id="reminderTime" name="time" required 
+                                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label for="reminderDays" class="block text-sm font-medium text-gray-700 mb-2">Repeat Days</label>
+                                            <div class="flex flex-wrap gap-2">
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" name="days" value="mon" class="checkbox-custom mr-2">
+                                                    <span class="text-sm">Mon</span>
+                                                </label>
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" name="days" value="tue" class="checkbox-custom mr-2">
+                                                    <span class="text-sm">Tue</span>
+                                                </label>
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" name="days" value="wed" class="checkbox-custom mr-2">
+                                                    <span class="text-sm">Wed</span>
+                                                </label>
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" name="days" value="thu" class="checkbox-custom mr-2">
+                                                    <span class="text-sm">Thu</span>
+                                                </label>
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" name="days" value="fri" class="checkbox-custom mr-2">
+                                                    <span class="text-sm">Fri</span>
+                                                </label>
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" name="days" value="sat" class="checkbox-custom mr-2">
+                                                    <span class="text-sm">Sat</span>
+                                                </label>
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" name="days" value="sun" class="checkbox-custom mr-2">
+                                                    <span class="text-sm">Sun</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label for="reminderType" class="block text-sm font-medium text-gray-700 mb-2">Reminder Type</label>
+                                            <select id="reminderType" name="type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus">
+                                                <option value="workout">Workout</option>
+                                                <option value="stretch">Stretch Break</option>
+                                                <option value="hydration">Hydration</option>
+                                                <option value="meal">Meal/Supplement</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="reminderNotes" class="block text-sm font-medium text-gray-700 mb-2">Notes (Optional)</label>
+                                        <textarea id="reminderNotes" name="notes" rows="2" 
+                                                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus"
+                                                  placeholder="Any additional notes..."></textarea>
+                                    </div>
+                                    
+                                    <div class="flex gap-3 pt-2">
+                                        <button type="submit" class="flex-1 gradient-bg text-white py-3 px-4 rounded-lg font-semibold btn-hover flex items-center justify-center">
+                                            <i class="fas fa-bell mr-2"></i>
+                                            Save Reminder
+                                        </button>
+                                        <button type="button" id="cancelReminderBtn" class="flex-1 bg-gray-200 text-gray-700 py-3 px-4 rounded-lg font-semibold btn-hover">
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Information Sidebar -->
+                <div class="space-y-6">
+                    <!-- Account Details -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                            <i class="fas fa-user-circle text-blue-500 mr-2"></i>
+                            Account Information
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                                <div class="flex items-center">
+                                    <i class="fas fa-calendar-plus text-gray-400 mr-3"></i>
+                                    <span class="text-sm font-medium text-gray-700">Member Since</span>
+                                </div>
+                                <span class="text-sm text-gray-500" id="memberSince">Loading...</span>
+                            </div>
+                            <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                                <div class="flex items-center">
+                                    <i class="fas fa-sign-in-alt text-gray-400 mr-3"></i>
+                                    <span class="text-sm font-medium text-gray-700">Last Login</span>
+                                </div>
+                                <span class="text-sm text-gray-500" id="lastLogin">Just now</span>
+                            </div>
+                            <div class="flex items-center justify-between py-3">
+                                <div class="flex items-center">
+                                    <i class="fas fa-chart-bar text-gray-400 mr-3"></i>
+                                    <span class="text-sm font-medium text-gray-700">Account Status</span>
+                                </div>
+                                <span class="text-sm text-green-600 font-medium">Active</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notification Settings -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                            <i class="fas fa-bell text-yellow-500 mr-2"></i>
+                            Notification Settings
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-700">Workout Reminders</p>
+                                    <p class="text-xs text-gray-500">Get notified about upcoming workouts</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="workoutRemindersToggle" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-700">Progress Updates</p>
+                                    <p class="text-xs text-gray-500">Weekly progress reports</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="progressUpdatesToggle" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-700">Sound Alerts</p>
+                                    <p class="text-xs text-gray-500">Play sound with notifications</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="soundToggleSwitch" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                            <i class="fas fa-bolt text-yellow-500 mr-2"></i>
+                            Quick Actions
+                        </h3>
+                        <div class="space-y-3">
+                            <a href="goal.html" class="flex items-center p-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors duration-200">
+                                <i class="fas fa-plus-circle mr-3"></i>
+                                <span class="font-medium">Create New Plan</span>
+                            </a>
+                            <a href="progress.html" class="flex items-center p-3 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors duration-200">
+                                <i class="fas fa-chart-line mr-3"></i>
+                                <span class="font-medium">View Progress</span>
+                            </a>
+                            <button class="w-full flex items-center p-3 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition-colors duration-200">
+                                <i class="fas fa-download mr-3"></i>
+                                <span class="font-medium">Export Data</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Support Card -->
+                    <div class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl shadow-lg p-6 text-white">
+                        <h3 class="text-lg font-semibold mb-3">Need Help?</h3>
+                        <p class="text-blue-100 mb-4">Our support team is here to help you with any questions</p>
+                        <a href="support.html" class="w-full bg-white text-blue-600 py-3 px-4 rounded-lg font-semibold btn-hover flex items-center justify-center">
+                            <i class="fas fa-headset mr-2"></i>
+                            Contact Support
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Status Message -->
+    <div id="statusMessage" class="fixed top-6 right-6 hidden z-50">
+        <div class="bg-white border-l-4 p-4 shadow-xl rounded-lg min-w-80">
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 mt-0.5">
+                    <div id="statusIcon" class="h-5 w-5"></div>
+                </div>
+                <div class="flex-1">
+                    <p id="statusText" class="text-sm font-medium text-gray-900"></p>
+                </div>
+                <button id="closeStatus" class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white/80 backdrop-blur-sm border-t border-gray-200/50 py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="flex items-center justify-center gap-2 mb-4">
+                <div class="gradient-bg rounded-xl p-2">
+                    <i class="fas fa-dumbbell text-white text-xl"></i>
+                </div>
+                <span class="text-xl font-bold text-gray-900">Fitness<span class="text-blue-600">AI</span></span>
+            </div>
+            <p class="text-sm text-gray-600 mb-2">AI-Powered Workout Planning System</p>
+            <p class="text-xs text-gray-500">Built with modern technologies for your fitness success</p>
+        </div>
+    </footer>
+
+    <script>
+        // Enhanced Notification System with Sound
+        let notificationSoundEnabled = true;
+        let reminderCheckInterval = null;
+        let audioContext = null;
+        
+        // Notification types with configuration
+        const notificationTypes = {
+            workout: {
+                icon: 'fas fa-dumbbell',
+                color: '#3b82f6',
+                sound: [800, 600, 800],
+                title: 'Workout Time! 💪'
+            },
+            hydration: {
+                icon: 'fas fa-tint',
+                color: '#06b6d4',
+                sound: [600, 700, 600],
+                title: 'Stay Hydrated 💧'
+            },
+            meal: {
+                icon: 'fas fa-utensils',
+                color: '#f59e0b',
+                sound: [500, 600, 700],
+                title: 'Meal Time 🍎'
+            },
+            stretch: {
+                icon: 'fas fa-child',
+                color: '#10b981',
+                sound: [700, 800, 900],
+                title: 'Stretch Break 🧘'
+            }
+        };
+
+        // Profile-specific initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('👤 Profile page loaded');
+            
+            // Check authentication
+            const user = getUser();
+            
+            if (!user) {
+                console.log('🚫 Not authenticated - redirecting');
+                window.location.href = 'login.html?redirect=profile.html';
+                return;
+            }
+            
+            console.log('✅ User authenticated:', user.email || user.name);
+            
+            // Initialize audio context for notification sounds
+            initializeAudio();
+            
+            // Update navigation based on authentication
+            function updateNavigation() {
+                const loggedInNav = document.getElementById('loggedInNav');
+                const loggedOutNav = document.getElementById('loggedOutNav');
+                const loggedInNavMobile = document.getElementById('loggedInNavMobile');
+                const loggedOutNavMobile = document.getElementById('loggedOutNavMobile');
+                const userName = document.getElementById('userName');
+                const userNameMobile = document.getElementById('userNameMobile');
+                const notificationBadge = document.getElementById('notificationBadge');
+                
+                if (user) {
+                    // User is logged in
+                    if (loggedInNav) loggedInNav.classList.remove('hidden');
+                    if (loggedOutNav) loggedOutNav.classList.add('hidden');
+                    if (loggedInNavMobile) loggedInNavMobile.classList.remove('hidden');
+                    if (loggedOutNavMobile) loggedOutNavMobile.classList.add('hidden');
+                    
+                    if (userName) userName.textContent = user.name || user.email;
+                    if (userNameMobile) userNameMobile.textContent = user.name || user.email;
+                    
+                    // Show notification badge if there are active reminders
+                    const reminders = getReminders();
+                    const activeReminders = reminders.filter(r => r.active).length;
+                    if (activeReminders > 0 && notificationBadge) {
+                        notificationBadge.textContent = activeReminders;
+                        notificationBadge.classList.remove('hidden');
+                    }
+                } else {
+                    // User is not logged in
+                    if (loggedInNav) loggedInNav.classList.add('hidden');
+                    if (loggedOutNav) loggedOutNav.classList.remove('hidden');
+                    if (loggedInNavMobile) loggedInNavMobile.classList.add('hidden');
+                    if (loggedOutNavMobile) loggedOutNavMobile.classList.remove('hidden');
+                }
+            }
+            
+            // Get user from localStorage with fallback
+            function getUser() {
+                const user1 = JSON.parse(localStorage.getItem('fitnessUser') || 'null');
+                const user2 = JSON.parse(localStorage.getItem('user') || 'null');
+                return user1 || user2;
+            }
+            
+            // Save user to localStorage
+            function saveUser(userData) {
+                localStorage.setItem('fitnessUser', JSON.stringify(userData));
+                localStorage.setItem('user', JSON.stringify(userData));
+            }
+            
+            // Get reminders from localStorage
+            function getReminders() {
+                return JSON.parse(localStorage.getItem('fitnessReminders') || '[]');
+            }
+            
+            // Save reminders to localStorage
+            function saveReminders(reminders) {
+                localStorage.setItem('fitnessReminders', JSON.stringify(reminders));
+            }
+            
+            // Update profile data - FIXED VERSION
+            function updateProfileData() {
+                // Get the latest user data
+                const currentUser = getUser();
+                if (!currentUser) return;
+                
+                console.log('🔄 Updating profile data with:', currentUser);
+                
+                // Update profile initials
+                if (currentUser.name) {
+                    const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                    const profileInitials = document.getElementById('profileInitials');
+                    if (profileInitials) profileInitials.textContent = initials;
+                }
+                
+                // Update form fields
+                const nameField = document.getElementById('name');
+                const emailField = document.getElementById('email');
+                const ageField = document.getElementById('age');
+                const weightField = document.getElementById('weight');
+                const heightField = document.getElementById('height');
+                const genderField = document.getElementById('gender');
+                const fitnessLevelField = document.getElementById('fitness_level');
+                const fitnessGoalField = document.getElementById('fitness_goal');
+                
+                if (nameField) nameField.value = currentUser.name || '';
+                if (emailField) emailField.value = currentUser.email || '';
+                if (ageField) ageField.value = currentUser.age || '';
+                if (weightField) weightField.value = currentUser.weight || '';
+                if (heightField) heightField.value = currentUser.height || '';
+                if (genderField) genderField.value = currentUser.gender || '';
+                if (fitnessLevelField) fitnessLevelField.value = currentUser.fitness_level || 'beginner';
+                if (fitnessGoalField) fitnessGoalField.value = currentUser.fitness_goal || 'general_fitness';
+
+                // Update member since date
+                const memberSince = currentUser.created_at ? new Date(currentUser.created_at) : new Date();
+                const memberSinceElement = document.getElementById('memberSince');
+                if (memberSinceElement) memberSinceElement.textContent = memberSince.toLocaleDateString();
+                
+                // Update last login
+                const lastLogin = currentUser.last_login ? new Date(currentUser.last_login) : new Date();
+                const lastLoginElement = document.getElementById('lastLogin');
+                if (lastLoginElement) lastLoginElement.textContent = lastLogin.toLocaleString();
+                
+                // Update stats
+                const recentPlans = JSON.parse(localStorage.getItem('recentPlans') || '[]');
+                const plansCountElement = document.getElementById('plansCount');
+                if (plansCountElement) plansCountElement.textContent = recentPlans.length;
+                
+                const workoutsCountElement = document.getElementById('workoutsCount');
+                if (workoutsCountElement) workoutsCountElement.textContent = currentUser.workouts_completed || Math.floor(Math.random() * 50) + 10;
+                
+                const streakCountElement = document.getElementById('streakCount');
+                if (streakCountElement) streakCountElement.textContent = currentUser.current_streak || Math.floor(Math.random() * 21) + 1;
+                
+                console.log('✅ Profile data updated successfully');
+            }
+            
+            // Initialize audio context for notification sounds
+            function initializeAudio() {
+                try {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    
+                    // Set up sound toggle
+                    const soundToggle = document.getElementById('soundToggle');
+                    const soundToggleSwitch = document.getElementById('soundToggleSwitch');
+                    
+                    if (soundToggle) {
+                        soundToggle.addEventListener('click', toggleSound);
+                    }
+                    
+                    if (soundToggleSwitch) {
+                        soundToggleSwitch.addEventListener('change', function() {
+                            notificationSoundEnabled = this.checked;
+                            updateSoundToggleUI();
+                        });
+                    }
+                    
+                    // Load sound setting from localStorage
+                    const savedSoundSetting = localStorage.getItem('fitnessSoundEnabled');
+                    if (savedSoundSetting !== null) {
+                        notificationSoundEnabled = savedSoundSetting === 'true';
+                        if (soundToggleSwitch) {
+                            soundToggleSwitch.checked = notificationSoundEnabled;
+                        }
+                        updateSoundToggleUI();
+                    }
+                } catch (error) {
+                    console.log('Audio context not supported:', error);
+                }
+            }
+            
+            // Toggle sound on/off
+            function toggleSound() {
+                notificationSoundEnabled = !notificationSoundEnabled;
+                localStorage.setItem('fitnessSoundEnabled', notificationSoundEnabled.toString());
+                
+                const soundToggleSwitch = document.getElementById('soundToggleSwitch');
+                if (soundToggleSwitch) {
+                    soundToggleSwitch.checked = notificationSoundEnabled;
+                }
+                
+                updateSoundToggleUI();
+                showStatusMessage(`Sound ${notificationSoundEnabled ? 'enabled' : 'disabled'}`, 'info');
+            }
+            
+            // Update sound toggle UI
+            function updateSoundToggleUI() {
+                const soundToggle = document.getElementById('soundToggle');
+                if (soundToggle) {
+                    const icon = soundToggle.querySelector('i');
+                    if (notificationSoundEnabled) {
+                        soundToggle.classList.remove('muted');
+                        icon.className = 'fas fa-volume-up text-blue-600';
+                    } else {
+                        soundToggle.classList.add('muted');
+                        icon.className = 'fas fa-volume-mute text-gray-500';
+                    }
+                }
+            }
+            
+            // Play notification sound
+            function playNotificationSound(frequencies) {
+                if (!notificationSoundEnabled || !audioContext) return;
+                
+                try {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.type = 'sine';
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    
+                    // Play sequence of tones
+                    frequencies.forEach((freq, index) => {
+                        oscillator.frequency.setValueAtTime(freq, audioContext.currentTime + index * 0.2);
+                    });
+                    
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + frequencies.length * 0.2);
+                    
+                    // Fade out
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + frequencies.length * 0.2);
+                } catch (error) {
+                    console.log('Error playing sound:', error);
+                }
+            }
+            
+            // Show notification with sound
+            function showSmartNotification(type, title, message) {
+                const config = notificationTypes[type] || notificationTypes.workout;
+                
+                // Play sound
+                playNotificationSound(config.sound);
+                
+                // Create notification element
+                const notificationId = 'notification-' + Date.now();
+                const notification = document.createElement('div');
+                notification.id = notificationId;
+                notification.className = `notification-toast ${type} show`;
+                notification.innerHTML = `
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-white" style="background: ${config.color}">
+                            <i class="${config.icon}"></i>
+                        </div>
+                        <div class="ml-3 flex-1">
+                            <p class="text-sm font-semibold text-gray-900">${title}</p>
+                            <p class="text-sm text-gray-600 mt-1">${message}</p>
+                            <div class="flex gap-2 mt-3">
+                                <button onclick="handleNotificationAction('${notificationId}', 'snooze')" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 px-3 rounded-lg text-sm font-medium transition-colors">
+                                    Snooze
+                                </button>
+                                <button onclick="handleNotificationAction('${notificationId}', 'dismiss')" class="flex-1 text-white py-2 px-3 rounded-lg text-sm font-medium transition-colors" style="background: ${config.color}">
+                                    Got it!
+                                </button>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="background: ${config.color}"></div>
+                            </div>
+                        </div>
+                        <button onclick="handleNotificationAction('${notificationId}', 'close')" class="ml-4 flex-shrink-0 text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Auto remove after 8 seconds
+                setTimeout(() => {
+                    handleNotificationAction(notificationId, 'auto');
+                }, 8000);
+                
+                // Show browser notification if permitted
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification(title, {
+                        body: message,
+                        icon: '/favicon.ico',
+                        tag: type
+                    });
+                }
+            }
+            
+            // Handle notification actions
+            window.handleNotificationAction = function(notificationId, action) {
+                const notification = document.getElementById(notificationId);
+                if (notification) {
+                    notification.classList.remove('show');
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 400);
+                }
+                
+                if (action === 'snooze') {
+                    showStatusMessage('Reminder snoozed for 10 minutes', 'info');
+                    // In real app, this would reschedule the reminder
+                }
+            };
+            
+            // Test notification function
+            window.testNotification = function(type) {
+                const config = notificationTypes[type] || notificationTypes.workout;
+                const messages = {
+                    workout: 'Time for your scheduled workout! Stay consistent!',
+                    hydration: 'Remember to drink water and stay hydrated throughout the day.',
+                    meal: 'Time for your meal or supplement. Fuel your body right!',
+                    stretch: 'Take a moment to stretch and improve your flexibility.'
+                };
+                
+                showSmartNotification(type, config.title, messages[type]);
+            };
+            
+            // Enhanced reminder checking with precise time matching
+            function startSmartReminderCheck() {
+                // Clear existing interval
+                if (reminderCheckInterval) {
+                    clearInterval(reminderCheckInterval);
+                }
+                
+                // Check every 30 seconds for better precision
+                reminderCheckInterval = setInterval(() => {
+                    checkReminders();
+                }, 30000);
+                
+                // Initial check
+                checkReminders();
+            }
+            
+            // Check if any reminders should trigger
+            function checkReminders() {
+                const reminders = getReminders();
+                const now = new Date();
+                const currentTime = now.toTimeString().slice(0, 5); // HH:MM format
+                const currentDay = now.toLocaleDateString('en', { weekday: 'short' }).toLowerCase();
+                
+                console.log(`🔔 Checking reminders at ${currentTime} on ${currentDay}`);
+                
+                reminders.forEach(reminder => {
+                    if (reminder.active && reminder.time === currentTime) {
+                        // Check if today is one of the reminder days
+                        if (reminder.days.length === 0 || reminder.days.includes(currentDay)) {
+                            console.log(`🎯 Triggering reminder: ${reminder.title}`);
+                            
+                            // Show smart notification with sound
+                            const config = notificationTypes[reminder.type] || notificationTypes.workout;
+                            showSmartNotification(
+                                reminder.type,
+                                config.title,
+                                `Time for your ${reminder.type}! ${reminder.notes || ''}`
+                            );
+                            
+                            // Update last triggered time
+                            reminder.lastTriggered = new Date().toISOString();
+                            saveReminders(reminders);
+                        }
+                    }
+                });
+            }
+            
+            // Initialize reminders functionality
+            function initializeReminders() {
+                const addReminderBtn = document.getElementById('addReminderBtn');
+                const addReminderForm = document.getElementById('addReminderForm');
+                const cancelReminderBtn = document.getElementById('cancelReminderBtn');
+                const reminderForm = document.getElementById('reminderForm');
+                
+                // Show/hide add reminder form
+                if (addReminderBtn && addReminderForm) {
+                    addReminderBtn.addEventListener('click', function() {
+                        addReminderForm.classList.remove('hidden');
+                        addReminderBtn.classList.add('hidden');
+                    });
+                }
+                
+                if (cancelReminderBtn && addReminderForm) {
+                    cancelReminderBtn.addEventListener('click', function() {
+                        addReminderForm.classList.add('hidden');
+                        addReminderBtn.classList.remove('hidden');
+                        reminderForm.reset();
+                    });
+                }
+                
+                // Handle reminder form submission
+                if (reminderForm) {
+                    reminderForm.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        
+                        const formData = new FormData(reminderForm);
+                        const reminder = {
+                            id: Date.now().toString(),
+                            title: formData.get('title'),
+                            time: formData.get('time'),
+                            days: formData.getAll('days'),
+                            type: formData.get('type'),
+                            notes: formData.get('notes'),
+                            active: true,
+                            created: new Date().toISOString()
+                        };
+                        
+                        // Save reminder
+                        const reminders = getReminders();
+                        reminders.push(reminder);
+                        saveReminders(reminders);
+                        
+                        // Update UI
+                        renderReminders();
+                        
+                        // Reset form and hide
+                        reminderForm.reset();
+                        addReminderForm.classList.add('hidden');
+                        addReminderBtn.classList.remove('hidden');
+                        
+                        // Show success message
+                        showStatusMessage('Reminder added successfully!', 'success');
+                        
+                        // Restart smart reminder checking
+                        startSmartReminderCheck();
+                    });
+                }
+                
+                // Initial render of reminders
+                renderReminders();
+                
+                // Start smart reminder checking
+                startSmartReminderCheck();
+            }
+            
+            // Render reminders list
+            function renderReminders() {
+                const remindersList = document.getElementById('remindersList');
+                const noRemindersMessage = document.getElementById('noRemindersMessage');
+                const reminders = getReminders();
+                
+                if (!remindersList) return;
+                
+                // Clear current list
+                remindersList.innerHTML = '';
+                
+                if (reminders.length === 0) {
+                    remindersList.appendChild(noRemindersMessage);
+                    noRemindersMessage.classList.remove('hidden');
+                    return;
+                }
+                
+                noRemindersMessage.classList.add('hidden');
+                
+                reminders.forEach(reminder => {
+                    const reminderElement = document.createElement('div');
+                    reminderElement.className = `reminder-item bg-white border-l-4 p-4 rounded-lg shadow-sm ${reminder.active ? 'reminder-active' : 'reminder-inactive'}`;
+                    
+                    const daysMap = {
+                        'mon': 'Mon', 'tue': 'Tue', 'wed': 'Wed', 'thu': 'Thu',
+                        'fri': 'Fri', 'sat': 'Sat', 'sun': 'Sun'
+                    };
+                    
+                    const typeIcons = {
+                        'workout': 'fas fa-dumbbell',
+                        'stretch': 'fas fa-child',
+                        'hydration': 'fas fa-tint',
+                        'meal': 'fas fa-utensils'
+                    };
+                    
+                    const typeColors = {
+                        'workout': 'text-blue-500',
+                        'stretch': 'text-green-500',
+                        'hydration': 'text-cyan-500',
+                        'meal': 'text-orange-500'
+                    };
+                    
+                    reminderElement.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-start space-x-3">
+                                <div class="mt-1">
+                                    <i class="${typeIcons[reminder.type] || 'fas fa-bell'} ${typeColors[reminder.type] || 'text-gray-500'}"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">${reminder.title}</h4>
+                                    <p class="text-sm text-gray-600 flex items-center mt-1">
+                                        <i class="fas fa-clock mr-1"></i>
+                                        ${reminder.time}
+                                        ${reminder.days && reminder.days.length > 0 ? 
+                                            `• ${reminder.days.map(day => daysMap[day]).join(', ')}` : 
+                                            ''}
+                                    </p>
+                                    ${reminder.notes ? `<p class="text-sm text-gray-500 mt-1">${reminder.notes}</p>` : ''}
+                                    ${reminder.lastTriggered ? `<p class="text-xs text-gray-400 mt-1">Last: ${new Date(reminder.lastTriggered).toLocaleString()}</p>` : ''}
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" ${reminder.active ? 'checked' : ''} 
+                                           onchange="toggleReminder('${reminder.id}')">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <button onclick="deleteReminder('${reminder.id}')" class="text-red-500 hover:text-red-700 transition-colors">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    remindersList.appendChild(reminderElement);
+                });
+                
+                // Update notification badge
+                updateNotificationBadge();
+            }
+            
+            // Toggle reminder active state
+            window.toggleReminder = function(id) {
+                const reminders = getReminders();
+                const reminderIndex = reminders.findIndex(r => r.id === id);
+                
+                if (reminderIndex !== -1) {
+                    reminders[reminderIndex].active = !reminders[reminderIndex].active;
+                    saveReminders(reminders);
+                    renderReminders();
+                    
+                    const status = reminders[reminderIndex].active ? 'enabled' : 'disabled';
+                    showStatusMessage(`Reminder ${status}`, 'info');
+                }
+            };
+            
+            // Delete reminder
+            window.deleteReminder = function(id) {
+                if (confirm('Are you sure you want to delete this reminder?')) {
+                    const reminders = getReminders();
+                    const updatedReminders = reminders.filter(r => r.id !== id);
+                    saveReminders(updatedReminders);
+                    renderReminders();
+                    showStatusMessage('Reminder deleted', 'info');
+                }
+            };
+            
+            // Update notification badge
+            function updateNotificationBadge() {
+                const notificationBadge = document.getElementById('notificationBadge');
+                const reminders = getReminders();
+                const activeReminders = reminders.filter(r => r.active).length;
+                
+                if (notificationBadge) {
+                    if (activeReminders > 0) {
+                        notificationBadge.textContent = activeReminders;
+                        notificationBadge.classList.remove('hidden');
+                    } else {
+                        notificationBadge.classList.add('hidden');
+                    }
+                }
+            }
+            
+            // Request notification permission
+            function requestNotificationPermission() {
+                if ('Notification' in window && Notification.permission === 'default') {
+                    Notification.requestPermission();
+                }
+            }
+            
+            // Status message function
+            window.showStatusMessage = function(message, type = 'info') {
+                const statusMessage = document.getElementById('statusMessage');
+                const statusText = document.getElementById('statusText');
+                const statusIcon = document.getElementById('statusIcon');
+                
+                if (!statusMessage || !statusText || !statusIcon) return;
+                
+                statusText.textContent = message;
+                
+                // Set styling based on type
+                const messageDiv = statusMessage.querySelector('div');
+                if (type === 'success') {
+                    messageDiv.className = 'bg-white border-l-4 border-green-500 p-4 shadow-xl rounded-lg min-w-80';
+                    statusIcon.innerHTML = '✅';
+                } else if (type === 'error') {
+                    messageDiv.className = 'bg-white border-l-4 border-red-500 p-4 shadow-xl rounded-lg min-w-80';
+                    statusIcon.innerHTML = '❌';
+                } else {
+                    messageDiv.className = 'bg-white border-l-4 border-blue-500 p-4 shadow-xl rounded-lg min-w-80';
+                    statusIcon.innerHTML = 'ℹ️';
+                }
+                
+                statusMessage.classList.remove('hidden');
+                
+                // Auto-hide non-error messages
+                if (type !== 'error') {
+                    setTimeout(() => {
+                        statusMessage.classList.add('hidden');
+                    }, 5000);
+                }
+            };
+            
+            // Handle profile form submission with loading state
+            function initializeProfileForm() {
+                const profileForm = document.getElementById('profileForm');
+                const updateProfileBtn = document.getElementById('updateProfileBtn');
+                
+                if (profileForm) {
+                    profileForm.addEventListener('submit', async function(e) {
+                        e.preventDefault();
+                        
+                        // Show loading state
+                        updateProfileBtn.classList.add('btn-loading');
+                        updateProfileBtn.disabled = true;
+                        
+                        // Simulate API call delay
+                        await new Promise(resolve => setTimeout(resolve, 1500));
+                        
+                        try {
+                            // Get form data
+                            const formData = new FormData(profileForm);
+                            const updatedUser = {
+                                ...user,
+                                name: formData.get('name'),
+                                age: formData.get('age'),
+                                weight: formData.get('weight'),
+                                height: formData.get('height'),
+                                gender: formData.get('gender'),
+                                fitness_level: formData.get('fitness_level'),
+                                fitness_goal: formData.get('fitness_goal'),
+                                updated_at: new Date().toISOString()
+                            };
+                            
+                            // Save updated user data
+                            saveUser(updatedUser);
+                            
+                            // IMPORTANT: Update the global user variable
+                            window.user = updatedUser;
+                            
+                            // Update UI with the new data
+                            updateProfileData();
+                            updateNavigation();
+                            
+                            // Show success message
+                            showStatusMessage('Profile updated successfully!', 'success');
+                            
+                            console.log('✅ Profile updated:', updatedUser);
+                        } catch (error) {
+                            console.error('Error updating profile:', error);
+                            showStatusMessage('Error updating profile. Please try again.', 'error');
+                        } finally {
+                            // Reset loading state
+                            updateProfileBtn.classList.remove('btn-loading');
+                            updateProfileBtn.disabled = false;
+                        }
+                    });
+                }
+            }
+            
+            // Initialize everything
+            updateNavigation();
+            updateProfileData();
+            initializeProfileForm();
+            initializeReminders();
+            requestNotificationPermission();
+            updateSoundToggleUI();
+            
+            // Mobile menu toggle
+            const menuBtn = document.getElementById('menuBtn');
+            const mobileNav = document.getElementById('mobileNav');
+            
+            if (menuBtn && mobileNav) {
+                menuBtn.addEventListener('click', function() {
+                    mobileNav.classList.toggle('hidden');
+                });
+            }
+            
+            // Logout functionality
+            const logoutNav = document.getElementById('logoutNav');
+            const logoutNavMobile = document.getElementById('logoutNavMobile');
+            
+            function logout() {
+                localStorage.removeItem('fitnessUser');
+                localStorage.removeItem('user');
+                window.location.href = 'login.html';
+            }
+            
+            if (logoutNav) {
+                logoutNav.addEventListener('click', logout);
+            }
+            
+            if (logoutNavMobile) {
+                logoutNavMobile.addEventListener('click', logout);
+            }
+            
+            // Make user globally accessible
+            window.user = user;
+        });
+    </script>
+</body>
+</html>

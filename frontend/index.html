@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitnessAI - AI-Powered Workout Planning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#1E40AF',
+                        accent: '#10B981',
+                        ink: '#111827',
+                        gradient: {
+                            start: '#667eea',
+                            end: '#764ba2'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'pulse-soft': 'pulseSoft 2s infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'bounce-soft': 'bounceSoft 2s infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.8' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        },
+                        bounceSoft: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .hover-scale {
+            transition: all 0.3s ease;
+        }
+        
+        .hover-scale:hover {
+            transform: scale(1.02);
+        }
+        
+        .floating-shape {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .benefit-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .benefit-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+        }
+        
+        .ai-pulse {
+            animation: pulseSoft 2s ease-in-out infinite;
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-purple-50 to-indigo-50 min-h-screen text-gray-800">
+    <!-- Animated Background Elements -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="floating-shape absolute top-1/4 left-1/4 w-64 h-64 bg-blue-200/30 rounded-full blur-3xl"></div>
+        <div class="floating-shape absolute top-3/4 right-1/4 w-96 h-96 bg-purple-200/30 rounded-full blur-3xl" style="animation-delay: -2s;"></div>
+        <div class="floating-shape absolute bottom-1/4 left-1/2 w-80 h-80 bg-indigo-200/30 rounded-full blur-3xl" style="animation-delay: -4s;"></div>
+    </div>
+
+    <!-- Header/Nav -->
+    <header class="relative glass-effect border-b border-gray-200/50 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center gap-3">
+                    <button id="menuBtn" class="md:hidden p-2 rounded-lg hover:bg-gray-100/50 transition-all duration-200" aria-label="Open Menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <div class="gradient-bg p-2 rounded-xl">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <h1 class="text-2xl font-bold text-gray-900">Fitness<span class="gradient-text font-extrabold">AI</span></h1>
+                    </div>
+                </div>
+                
+                <nav id="topNav" class="hidden md:flex gap-6 items-center text-sm">
+                    <a href="index.html" class="text-primary bg-blue-50 font-semibold px-3 py-2 rounded-lg transition-all duration-200">Dashboard</a>
+                    <a href="goal.html" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Goal Setting</a>
+                    <a href="plan.html" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Workout Plan</a>
+                    <a href="progress.html" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Progress</a>
+                    
+                    <a href="workouts.html" id="workoutsNav" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50 hidden">My Workouts</a>
+                    
+                    <!-- User Info Section (shown when logged in) -->
+                    <div id="userSection" class="flex items-center gap-3 hidden">
+                        <a href="profile.html" class="block no-underline text-inherit">
+    <div class="flex items-center gap-2 bg-gray-50 rounded-full pl-3 pr-1 py-1 cursor-pointer">
+        <span id="userName" class="font-semibold text-primary text-sm"></span>
+        <div class="gradient-bg p-2 rounded-full">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+            </svg>
+        </div>
+    </div>
+</a>
+
+                        <button id="logoutNav" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm transition-all duration-200 hover-scale">Logout</button>
+                    </div>
+                    
+                    <!-- Login Prompt (shown when not logged in) -->
+                    <div id="loginSection" class="flex items-center gap-3">
+                        <a href="login.html" class="text-gray-600 hover:text-primary font-medium transition-colors duration-200">Login</a>
+                        <a href="register.html" class="gradient-bg text-white px-6 py-2 rounded-lg font-medium hover-scale transition-all duration-200 shadow-lg">Get Started</a>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Mobile Navigation -->
+            <div id="mobileNav" class="md:hidden hidden pb-4 animate-slide-up">
+                <div class="flex flex-col gap-1 bg-white/80 rounded-xl p-4 glass-effect">
+                    <a href="index.html" class="px-4 py-3 rounded-lg bg-blue-50 text-primary font-semibold transition-colors duration-200">Dashboard</a>
+                    <a href="goal.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">Goal Setting</a>
+                    <a href="plan.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">Workout Plan</a>
+                    <a href="progress.html" class="px-4 py-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">Progress</a>
+                    
+                    <!-- Mobile User Section (shown when logged in) -->
+                    <div id="mobileUserSection" class="hidden border-t border-gray-200 pt-3 mt-3">
+                        <a href="profile.html" class="px-4 py-2 text-sm font-semibold text-primary flex items-center gap-2">
+                            <div class="gradient-bg p-1 rounded-full">
+                                <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                            </div>
+                            <span id="mobileUserName"></span>
+                        </a>
+                        <a href="workouts.html" class="px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition-colors duration-200">My Workouts</a>
+                        <button id="mobileLogoutBtn" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors duration-200">Logout</button>
+                    </div>
+                    
+                    <!-- Mobile Login Section (shown when not logged in) -->
+                    <div id="mobileLoginSection" class="border-t border-gray-200 pt-3 mt-3">
+                        <a href="login.html" class="block px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition-colors duration-200">Login</a>
+                        <a href="register.html" class="block px-4 py-2 text-sm gradient-bg text-white rounded-lg font-medium mt-2 text-center">Get Started</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10">
+        <!-- Guest Dashboard (shown when not logged in) -->
+        <div id="guestDashboard">
+            <!-- Hero Section -->
+            <section class="pt-20 pb-20 px-4 sm:px-6 lg:px-8">
+                <div class="max-w-7xl mx-auto text-center">
+                    <div class="animate-fade-in">
+                        <div class="inline-flex items-center gap-2 bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm font-medium mb-8">
+                            <div class="w-2 h-2 bg-blue-600 rounded-full ai-pulse"></div>
+                            AI-Powered Fitness Revolution
+                        </div>
+                        
+                        <h1 class="text-5xl md:text-7xl font-bold mb-6 text-gray-900">
+                            Your Personal
+                            <span class="gradient-text block mt-2">AI Fitness Coach</span>
+                        </h1>
+                        <p class="text-xl md:text-2xl text-gray-600 mb-12 max-w-3xl mx-auto leading-relaxed">
+                            Experience the future of fitness with intelligent workout plans that learn and adapt to your unique journey
+                        </p>
+                        
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                            <a href="register.html" class="gradient-bg text-white px-8 py-4 rounded-xl font-semibold hover-scale transition-all duration-200 shadow-2xl text-lg">
+                                Start Your AI Journey
+                            </a>
+                            <a href="#features" class="bg-white text-gray-700 px-8 py-4 rounded-xl font-semibold hover:bg-gray-50 transition-all duration-200 border border-gray-200 shadow-lg text-lg">
+                                See How It Works
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Benefits Section -->
+            <section class="py-16 px-4 sm:px-6 lg:px-8">
+                <div class="max-w-6xl mx-auto">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Benefit 1 -->
+                        <div class="benefit-card rounded-2xl p-6 text-center group cursor-pointer animate-fade-in">
+                            <div class="w-16 h-16 gradient-bg rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-2">Instant Plan Generation</h3>
+                            <p class="text-gray-600 text-sm">
+                                Get personalized workout plans in seconds, tailored to your specific goals and equipment
+                            </p>
+                        </div>
+                        
+                        <!-- Benefit 2 -->
+                        <div class="benefit-card rounded-2xl p-6 text-center group cursor-pointer animate-fade-in" style="animation-delay: 0.1s;">
+                            <div class="w-16 h-16 gradient-bg rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-2">Smart Progress Tracking</h3>
+                            <p class="text-gray-600 text-sm">
+                                AI analyzes your performance and automatically adjusts your plan for optimal results
+                            </p>
+                        </div>
+                        
+                        <!-- Benefit 3 -->
+                        <div class="benefit-card rounded-2xl p-6 text-center group cursor-pointer animate-fade-in" style="animation-delay: 0.2s;">
+                            <div class="w-16 h-16 gradient-bg rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-2">Form & Safety Check</h3>
+                            <p class="text-gray-600 text-sm">
+                                Advanced AI ensures your exercises are performed safely with proper form guidance
+                            </p>
+                        </div>
+                        
+                        <!-- Benefit 4 -->
+                        <div class="benefit-card rounded-2xl p-6 text-center group cursor-pointer animate-fade-in" style="animation-delay: 0.3s;">
+                            <div class="w-16 h-16 gradient-bg rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-2">Real-time Adaptation</h3>
+                            <p class="text-gray-600 text-sm">
+                                Your plan evolves based on your feedback, recovery, and changing fitness levels
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section id="features" class="py-20 px-4 sm:px-6 lg:px-8">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center mb-16">
+                        <h2 class="text-4xl md:text-5xl font-bold mb-4 text-gray-900">Why FitnessAI Stands Out</h2>
+                        <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                            We combine cutting-edge AI with fitness expertise to deliver unprecedented results
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-rows-2 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+                        <!-- Feature 1 -->
+                        <div class="feature-card rounded-3xl p-8 animate-fade-in md:row-span-2">
+                            <div class="gradient-bg w-16 h-16 rounded-2xl flex items-center justify-center mb-6">
+                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-4 text-gray-900">Intelligent Personalization</h3>
+                            <p class="text-gray-600 leading-relaxed text-lg">
+                                Our AI doesn't just create generic plans. It learns from your progress, preferences, and feedback to deliver workouts that feel like they were designed specifically for you by a personal trainer who knows you better each day.
+                            </p>
+                        </div>
+                        
+                        <!-- Feature 2 -->
+                        <div class="feature-card rounded-3xl p-8 animate-fade-in" style="animation-delay: 0.1s;">
+                            <div class="gradient-bg w-16 h-16 rounded-2xl flex items-center justify-center mb-6">
+                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-4 text-gray-900">Data-Driven Insights</h3>
+                            <p class="text-gray-600 leading-relaxed">
+                                Track your performance with beautiful visualizations and receive AI-powered recommendations to break through plateaus and maximize your results.
+                            </p>
+                        </div>
+                        
+                        <!-- Feature 3 -->
+                        <div class="feature-card rounded-3xl p-8 animate-fade-in" style="animation-delay: 0.2s;">
+                            <div class="gradient-bg w-16 h-16 rounded-2xl flex items-center justify-center mb-6">
+                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-4 text-gray-900">Expert-Level Guidance</h3>
+                            <p class="text-gray-600 leading-relaxed">
+                                Access professional fitness expertise with AI-driven form correction, injury prevention, and technique optimization - available 24/7.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- How It Works -->
+            <section class="py-20 px-4 sm:px-6 lg:px-8 bg-white/50">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center mb-16">
+                        <h2 class="text-4xl md:text-5xl font-bold mb-4 text-gray-900">Start Your AI Fitness Journey</h2>
+                        <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                            Three simple steps to your personalized AI-powered fitness transformation
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                        <!-- Step 1 -->
+                        <div class="text-center animate-fade-in group">
+                            <div class="relative mb-8">
+                                <div class="w-24 h-24 gradient-bg rounded-2xl flex items-center justify-center mx-auto group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                                    <span class="text-2xl font-bold text-white">1</span>
+                                </div>
+                                <div class="absolute -top-2 -right-2 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-4 text-gray-900">Share Your Goals</h3>
+                            <p class="text-gray-600 leading-relaxed">
+                                Tell us about your fitness objectives, experience level, available equipment, and preferences
+                            </p>
+                        </div>
+                        
+                        <!-- Step 2 -->
+                        <div class="text-center animate-fade-in group" style="animation-delay: 0.2s;">
+                            <div class="relative mb-8">
+                                <div class="w-24 h-24 gradient-bg rounded-2xl flex items-center justify-center mx-auto group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                                    <span class="text-2xl font-bold text-white">2</span>
+                                </div>
+                                <div class="absolute -top-2 -right-2 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center animate-bounce-soft">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-4 text-gray-900">AI Magic Happens</h3>
+                            <p class="text-gray-600 leading-relaxed">
+                                Our advanced AI creates your personalized workout plan in seconds, tailored to your unique needs
+                            </p>
+                        </div>
+                        
+                        <!-- Step 3 -->
+                        <div class="text-center animate-fade-in group" style="animation-delay: 0.4s;">
+                            <div class="relative mb-8">
+                                <div class="w-24 h-24 gradient-bg rounded-2xl flex items-center justify-center mx-auto group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                                    <span class="text-2xl font-bold text-white">3</span>
+                                </div>
+                                <div class="absolute -top-2 -right-2 w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-4 text-gray-900">Train & Transform</h3>
+                            <p class="text-gray-600 leading-relaxed">
+                                Follow your plan, track progress, and watch as AI continuously optimizes your journey to success
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CTA Section -->
+            <section class="py-20 px-4 sm:px-6 lg:px-8">
+                <div class="max-w-4xl mx-auto text-center">
+                    <div class="glass-effect rounded-3xl p-12 border border-gray-200/50 shadow-2xl">
+                        <h2 class="text-4xl md:text-5xl font-bold mb-6 text-gray-900">
+                            Ready to Experience AI-Powered Fitness?
+                        </h2>
+                        <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                            Join the fitness revolution and discover what happens when cutting-edge AI meets your personal fitness goals
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <a href="register.html" class="gradient-bg text-white px-8 py-4 rounded-xl font-semibold hover-scale transition-all duration-200 shadow-2xl text-lg">
+                                Start Free Today
+                            </a>
+                            <a href="login.html" class="bg-white text-gray-700 px-8 py-4 rounded-xl font-semibold hover:bg-gray-50 transition-all duration-200 border border-gray-200 shadow-lg text-lg">
+                                I Have an Account
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- User Dashboard (shown when logged in) -->
+        <div id="userDashboard" class="hidden">
+            <!-- Welcome Section -->
+            <section class="pt-12 pb-8 px-4 sm:px-6 lg:px-8">
+                <div class="max-w-7xl mx-auto">
+                    <div class="glass-effect rounded-3xl p-8 border border-gray-200/50 shadow-lg">
+                        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                            <div>
+                                <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-2" id="welcomeMessage">
+                                    Welcome back, <span class="gradient-text" id="userGreeting">User</span>!
+                                </h1>
+                                <p class="text-lg text-gray-600 mb-4">
+                                    Ready to continue your fitness journey? Here's your progress today.
+                                </p>
+                                <div class="flex flex-wrap gap-4">
+                                    <a href="plan.html" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold hover-scale transition-all duration-200 shadow-lg">
+                                        Today's Workout
+                                    </a>
+                                    <a href="goal.html" class="bg-white text-gray-700 border-2 border-gray-200 px-6 py-3 rounded-xl font-semibold hover:border-primary hover:text-primary transition-all duration-200">
+                                        Adjust Goals
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Activity & Quick Actions -->
+            <section class="py-8 px-4 sm:px-6 lg:px-8">
+                <div class="max-w-7xl mx-auto">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Activity -->
+                        <div class="lg:col-span-2">
+                            <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-200">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h2 class="text-2xl font-bold text-gray-900">Activity</h2>
+                                    <a href="progress.html" class="text-primary hover:text-secondary font-medium transition-colors duration-200">View All</a>
+                                </div>
+                                <div class="space-y-4">
+                                    <div class="flex items-center gap-4 p-4 bg-blue-50 rounded-xl">
+                                        <div class="bg-blue-100 p-3 rounded-lg">
+                                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-gray-900">Completed Upper Body Workout</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-4 p-4 bg-green-50 rounded-xl">
+                                        <div class="bg-green-100 p-3 rounded-lg">
+                                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-gray-900">Achieved Personal Best</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-4 p-4 bg-purple-50 rounded-xl">
+                                        <div class="bg-purple-100 p-3 rounded-lg">
+                                            <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-gray-900">AI Plan Updated</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Actions -->
+                        <div>
+                            <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-200">
+                                <h2 class="text-2xl font-bold text-gray-900 mb-6">Quick Actions</h2>
+                                <div class="space-y-4">
+                                    <a href="plan.html" class="flex items-center gap-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl hover-scale transition-all duration-200 border border-blue-100">
+                                        <div class="bg-blue-100 p-3 rounded-lg">
+                                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-gray-900">Start Workout</p>
+                                            <p class="text-sm text-gray-500">Begin today's AI-generated routine</p>
+                                        </div>
+                                    </a>
+                                    <a href="goal.html" class="flex items-center gap-4 p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl hover-scale transition-all duration-200 border border-green-100">
+                                        <div class="bg-green-100 p-3 rounded-lg">
+                                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-gray-900">Update Goals</p>
+                                            <p class="text-sm text-gray-500">Adjust your fitness objectives</p>
+                                        </div>
+                                    </a>
+                                    <a href="progress.html" class="flex items-center gap-4 p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl hover-scale transition-all duration-200 border border-purple-100">
+                                        <div class="bg-purple-100 p-3 rounded-lg">
+                                            <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-gray-900">View Progress</p>
+                                            <p class="text-sm text-gray-500">Check your fitness analytics</p>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/80 border-t border-gray-200/50 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center gap-2 mb-4">
+                    <div class="bg-gradient-to-r from-gradient-start to-gradient-end p-2 rounded-lg">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-lg font-bold text-ink">Fitness<span class="gradient-text font-extrabold">AI</span></span>
+                </div>
+                <p class="text-sm text-gray-600 mb-2">AI-Powered Workout Planning System</p>
+                <p class="text-xs text-gray-500">Built with modern technologies for your fitness success</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ==================== USER AUTHENTICATION MANAGEMENT ====================
+        
+        function loadUserData() {
+            // Check both possible localStorage keys
+            const fitnessUser = JSON.parse(localStorage.getItem('fitnessUser') || 'null');
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            const userData = fitnessUser || user;
+            
+            // Get DOM elements
+            const userSection = document.getElementById('userSection');
+            const loginSection = document.getElementById('loginSection');
+            const userName = document.getElementById('userName');
+            const userGreeting = document.getElementById('userGreeting');
+            const mobileUserSection = document.getElementById('mobileUserSection');
+            const mobileUserName = document.getElementById('mobileUserName');
+            const mobileLoginSection = document.getElementById('mobileLoginSection');
+            const profileNav = document.getElementById('profileNav');
+            const workoutsNav = document.getElementById('workoutsNav');
+            const guestDashboard = document.getElementById('guestDashboard');
+            const userDashboard = document.getElementById('userDashboard');
+            
+            if (userData) {
+                // User is logged in
+                
+                // Update navigation
+                if (userSection) userSection.classList.remove('hidden');
+                if (loginSection) loginSection.classList.add('hidden');
+                if (userName) userName.textContent = userData.name || userData.email;
+                if (userGreeting) userGreeting.textContent = userData.name || userData.email;
+                
+                // Update mobile navigation
+                if (mobileUserSection) mobileUserSection.classList.remove('hidden');
+                if (mobileUserName) mobileUserName.textContent = userData.name || userData.email;
+                if (mobileLoginSection) mobileLoginSection.classList.add('hidden');
+                
+                // Show profile and workouts nav
+                if (profileNav) profileNav.classList.remove('hidden');
+                if (workoutsNav) workoutsNav.classList.remove('hidden');
+                
+                // Show user dashboard, hide guest dashboard
+                if (userDashboard) userDashboard.classList.remove('hidden');
+                if (guestDashboard) guestDashboard.classList.add('hidden');
+                
+                // Load user stats
+                loadUserStats();
+                
+            } else {
+                // User is not logged in
+                
+                // Update navigation
+                if (userSection) userSection.classList.add('hidden');
+                if (loginSection) loginSection.classList.remove('hidden');
+                
+                // Update mobile navigation
+                if (mobileUserSection) mobileUserSection.classList.add('hidden');
+                if (mobileLoginSection) mobileLoginSection.classList.remove('hidden');
+                
+                // Hide profile and workouts nav
+                if (profileNav) profileNav.classList.add('hidden');
+                if (workoutsNav) workoutsNav.classList.add('hidden');
+                
+                // Show guest dashboard, hide user dashboard
+                if (userDashboard) userDashboard.classList.add('hidden');
+                if (guestDashboard) guestDashboard.classList.remove('hidden');
+            }
+        }
+        
+        function loadUserStats() {
+            // Mock user stats - in a real app, this would come from the backend
+            const stats = JSON.parse(localStorage.getItem('userStats') || '{}');
+            
+            // Stats section has been removed, so we don't need to update these elements
+            // This function is kept for compatibility but doesn't do anything now
+        }
+        
+        function setupLogout() {
+            const logoutNav = document.getElementById('logoutNav');
+            const mobileLogoutBtn = document.getElementById('mobileLogoutBtn');
+            
+            const handleLogout = async () => {
+                try {
+                    // Call backend logout
+                    await fetch('http://127.0.0.1:5000/api/logout', {
+                        method: 'POST',
+                        credentials: 'include'
+                    });
+                } catch (err) {
+                    console.log('Backend logout failed:', err);
+                }
+                
+                // Clear localStorage
+                localStorage.removeItem('fitnessUser');
+                localStorage.removeItem('user');
+                localStorage.removeItem('lastPlan');
+                
+                // Show success message
+                showStatus('Logged out successfully', 'success');
+                
+                // Reload page to update UI
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            };
+            
+            if (logoutNav) logoutNav.addEventListener('click', handleLogout);
+            if (mobileLogoutBtn) mobileLogoutBtn.addEventListener('click', handleLogout);
+        }
+        
+        function showStatus(message, type = 'info') {
+            // Create a simple toast notification
+            const toast = document.createElement('div');
+            toast.className = `fixed top-6 right-6 bg-white border-l-4 p-4 shadow-xl rounded-lg min-w-80 animate-slide-up z-50 ${
+                type === 'success' ? 'border-green-500' : 
+                type === 'error' ? 'border-red-500' : 'border-primary'
+            }`;
+            
+            toast.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="flex-shrink-0 mt-0.5">
+                        ${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-gray-900">${message}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+        
+        // ==================== INITIALIZATION ====================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load user data from localStorage
+            loadUserData();
+            
+            // Setup logout functionality
+            setupLogout();
+            
+            // Setup mobile menu
+            const menuBtn = document.getElementById('menuBtn');
+            const mobileNav = document.getElementById('mobileNav');
+            if (menuBtn && mobileNav) {
+                menuBtn.addEventListener('click', () => {
+                    mobileNav.classList.toggle('hidden');
+                });
+            }
+
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // Add scroll animation for elements
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all animated elements
+            document.querySelectorAll('.feature-card, .benefit-card').forEach(element => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(20px)';
+                element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(element);
+            });
+        });
+        
+        // Update when page becomes visible (if user switches tabs back)
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                loadUserData();
+            }
+        });
+    </script>
+</body>
+</html>

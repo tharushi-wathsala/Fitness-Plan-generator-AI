@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - FitnessAI Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .input-focus:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .btn-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-sm shadow-sm border-b border-gray-200/50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="gradient-bg rounded-xl p-2">
+                    <i class="fas fa-dumbbell text-white text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-900">Fitness<span class="text-blue-600">AI</span></h1>
+            </div>
+            <a href="register.html" class="text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200">
+                Don't have an account? <span class="font-semibold">Sign up</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex items-center justify-center px-4 py-8">
+        <div class="w-full max-w-md">
+            <!-- Login Card -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden slide-in">
+                <!-- Card Header -->
+                <div class="gradient-bg p-6 text-white text-center">
+                    <h2 class="text-2xl font-bold mb-2">Welcome Back</h2>
+                    <p class="opacity-90">Sign in to your FitnessAI account</p>
+                </div>
+                
+                <!-- Card Body -->
+                <div class="p-8">
+                    <form id="loginForm" class="space-y-6">
+                        <!-- Email Field -->
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                <i class="fas fa-envelope text-gray-400 mr-2"></i>
+                                Email Address
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="email" 
+                                    id="email" 
+                                    name="email" 
+                                    required 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus transition-all duration-200"
+                                    placeholder="Enter your email"
+                                >
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-check-circle text-green-500 hidden" id="emailValidIcon"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Password Field -->
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                <i class="fas fa-lock text-gray-400 mr-2"></i>
+                                Password
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="password" 
+                                    id="password" 
+                                    name="password" 
+                                    required 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus transition-all duration-200"
+                                    placeholder="Enter your password"
+                                >
+                                <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Remember Me & Forgot Password -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <input 
+                                    type="checkbox" 
+                                    id="remember" 
+                                    name="remember" 
+                                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                >
+                                <label for="remember" class="ml-2 block text-sm text-gray-700">
+                                    Remember me
+                                </label>
+                            </div>
+                            <a href="#" class="text-sm text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200">
+                                Forgot password?
+                            </a>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <button 
+                            type="submit" 
+                            id="loginButton"
+                            class="w-full gradient-bg text-white py-3 rounded-lg font-semibold btn-hover flex items-center justify-center"
+                        >
+                            <i class="fas fa-sign-in-alt mr-2"></i>
+                            Sign In
+                        </button>
+                        
+                        <!-- Status Message -->
+                        <div id="loginStatus" class="mt-4 p-3 rounded-lg text-sm text-center hidden"></div>
+                    </form>
+                    
+                    
+                </div>
+            </div>
+            
+            <!-- Back to Home -->
+            <div class="mt-6 text-center">
+                <a href="index.html" class="text-gray-600 hover:text-gray-800 transition-colors duration-200 flex items-center justify-center">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/80 backdrop-blur-sm border-t border-gray-200/50 py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm text-gray-600">
+                &copy; 2024 FitnessAI. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const loginForm = document.getElementById('loginForm');
+        const loginButton = document.getElementById('loginButton');
+        const togglePassword = document.getElementById('togglePassword');
+        const emailInput = document.getElementById('email');
+        const emailValidIcon = document.getElementById('emailValidIcon');
+        const passwordInput = document.getElementById('password');
+        
+        // Get redirect parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const redirect = urlParams.get('redirect');
+        
+        // Toggle password visibility
+        if (togglePassword && passwordInput) {
+            togglePassword.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+            });
+        }
+        
+        // Email validation
+        if (emailInput) {
+            emailInput.addEventListener('input', function() {
+                const isValid = this.value.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+                if (isValid && this.value.length > 0) {
+                    emailValidIcon.classList.remove('hidden');
+                } else {
+                    emailValidIcon.classList.add('hidden');
+                }
+            });
+        }
+        
+        // Form submission
+        if (loginForm) {
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // Get form values
+                const email = emailInput.value.trim();
+                const password = passwordInput.value;
+                const remember = document.getElementById('remember').checked;
+                const payload = { email, password, remember };
+                
+                // Update UI
+                const statusEl = document.getElementById('loginStatus');
+                loginButton.disabled = true;
+                loginButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Signing In...';
+                
+                statusEl.textContent = 'Signing in to your account...';
+                statusEl.className = 'mt-4 p-3 rounded-lg text-sm bg-blue-50 text-blue-700 border border-blue-200';
+                statusEl.classList.remove('hidden');
+                
+                try {
+                    const response = await fetch('http://127.0.0.1:5000/api/login', {
+                        method: 'POST', 
+                        headers: { 
+                            'Content-Type': 'application/json'
+                        },
+                        credentials: 'include',
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    // Handle non-JSON responses
+                    const contentType = response.headers.get('content-type');
+                    if (!contentType || !contentType.includes('application/json')) {
+                        const text = await response.text();
+                        throw new Error(`Server returned non-JSON response: ${text.substring(0, 100)}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.status === 'success') {
+                        statusEl.textContent = 'Login successful! Redirecting to your dashboard...';
+                        statusEl.className = 'mt-4 p-3 rounded-lg text-sm bg-green-50 text-green-700 border border-green-200';
+                        
+                        // Store user data in localStorage
+                        localStorage.setItem('fitnessUser', JSON.stringify({
+                            id: data.user_id,
+                            name: data.name,
+                            email: email
+                        }));
+                        
+                        localStorage.setItem('user', JSON.stringify({
+                            id: data.user_id,
+                            name: data.name,
+                            email: email
+                        }));
+                        
+                        // Add success animation
+                        loginButton.innerHTML = '<i class="fas fa-check mr-2"></i> Success!';
+                        loginButton.classList.add('pulse-animation');
+                        
+                        // Redirect after delay
+                        setTimeout(() => { 
+                            const redirectUrl = redirect || 'index.html';
+                            window.location.href = redirectUrl; 
+                        }, 1500);
+                    } else {
+                        statusEl.textContent = data.message || 'Login failed. Please check your credentials and try again.';
+                        statusEl.className = 'mt-4 p-3 rounded-lg text-sm bg-red-50 text-red-700 border border-red-200';
+                        loginButton.disabled = false;
+                        loginButton.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i> Sign In';
+                    }
+                } catch (error) {
+                    if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+                        statusEl.textContent = 'Network error: Cannot connect to server. Please make sure the Flask backend is running on http://127.0.0.1:5000';
+                    } else {
+                        statusEl.textContent = `Error: ${error.message}`;
+                    }
+                    statusEl.className = 'mt-4 p-3 rounded-lg text-sm bg-red-50 text-red-700 border border-red-200';
+                    loginButton.disabled = false;
+                    loginButton.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i> Sign In';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

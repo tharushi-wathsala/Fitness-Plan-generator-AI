@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Safety Checker - FitnessAI - AI-Powered Workout Planning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#1E40AF',
+                        accent: '#10B981',
+                        warning: '#F59E0B',
+                        danger: '#EF4444',
+                        ink: '#111827',
+                        gradient: {
+                            start: '#667eea',
+                            end: '#764ba2'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'pulse-soft': 'pulseSoft 2s infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.8' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hover-lift {
+            transition: all 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .safety-message {
+            line-height: 1.7;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .safety-message h3 {
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #3B82F6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .analysis-step {
+            transition: all 0.3s ease;
+        }
+        
+        .analysis-step.active {
+            border-left: 4px solid #3B82F6;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen">
+    <!-- Header/Nav -->
+    <header class="bg-white/80 glass-effect shadow-sm border-b border-gray-200/50 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="flex items-center gap-2">
+                        <div class="bg-gradient-to-r from-gradient-start to-gradient-end p-2 rounded-xl">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <h1 class="text-2xl font-bold text-ink">Fitness<span class="gradient-text font-extrabold">AI</span></h1>
+                    </a>
+                </div>
+                <nav class="hidden md:flex gap-6 items-center text-sm">
+                    <a href="index.html" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Dashboard</a>
+                    <a href="goal.html" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Goal Setting</a>
+                    <a href="plan.html" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Workout Plan</a>
+                    <a href="progress.html" class="text-gray-600 hover:text-primary transition-colors duration-200 font-medium px-3 py-2 rounded-lg hover:bg-blue-50">Progress</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Hero Section -->
+        <div class="text-center mb-8 animate-fade-in">
+            <div class="bg-gradient-to-r from-gradient-start to-gradient-end w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                </svg>
+            </div>
+            <h1 class="text-4xl font-bold text-ink mb-4">Fitness <span class="gradient-text">Safety Checker</span></h1>
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto">Get professional safety analysis for your workout plans and prevent injuries</p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="bg-white/80 glass-effect rounded-2xl shadow-lg p-8 border border-gray-200/50">
+            <!-- Input Section -->
+            <div class="input-section animate-fade-in">
+                
+                <form id="safetyForm" class="space-y-6">
+                    <div class="form-group hidden">
+                        <label for="fitnessGoal" class="block text-lg font-semibold text-ink mb-3">Fitness Goal</label>
+                        <textarea 
+                            id="fitnessGoal" 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                            placeholder="Describe your fitness goal...&#10;Example: I want to build muscle and lose 10 pounds over 3 months"
+                            rows="4"
+                            required
+                        ></textarea>
+                    </div>
+                    
+                    <div class="form-group hidden">
+                        <label for="exercisePlan" class="block text-lg font-semibold text-ink mb-3">Exercise Plan</label>
+                        <textarea 
+                            id="exercisePlan" 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 font-mono text-sm"
+                            placeholder="Paste your exercise plan here...&#10;Example:&#10;Monday: Chest and Triceps&#10;- Bench Press: 3 sets of 8-12 reps&#10;- Push-ups: 3 sets to failure&#10;Tuesday: Back and Biceps&#10;- ..."
+                            rows="8"
+                            required
+                        ></textarea>
+                    </div>
+                    
+                    <button type="submit" id="checkSafety" class="w-full bg-gradient-to-r from-gradient-start to-gradient-end hover:from-blue-600 hover:to-purple-700 text-white py-4 px-8 rounded-xl font-semibold hover-lift transition-all duration-200 shadow-lg flex items-center justify-center gap-3">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                        Analyze Safety
+                    </button>
+                    
+                    <div id="errorMessage" class="hidden bg-red-50 border border-red-200 rounded-xl p-4 animate-fade-in">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-red-100 p-2 rounded-lg">
+                                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-red-800" id="errorText"></p>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Loading State -->
+            <div id="loading" class="hidden text-center py-12">
+                <div class="spinner mx-auto mb-6"></div>
+                <h3 class="text-xl font-semibold text-ink mb-2">Analyzing Your Fitness Plan</h3>
+                <p class="text-gray-600 mb-4">Checking for injury risks, overtraining concerns, and safety recommendations...</p>
+                
+                <div class="max-w-md mx-auto space-y-3">
+                    <div class="analysis-step flex items-center gap-3 p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+                        <div class="bg-blue-100 p-2 rounded-full">
+                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium text-blue-700">Checking exercise form requirements</span>
+                    </div>
+                    <div class="analysis-step flex items-center gap-3 p-3 bg-blue-50 rounded-lg">
+                        <div class="bg-blue-100 p-2 rounded-full">
+                            <div class="w-4 h-4"></div>
+                        </div>
+                        <span class="text-sm font-medium text-blue-700">Identifying potential injury risks</span>
+                    </div>
+                    <div class="analysis-step flex items-center gap-3 p-3 bg-blue-50 rounded-lg">
+                        <div class="bg-blue-100 p-2 rounded-full">
+                            <div class="w-4 h-4"></div>
+                        </div>
+                        <span class="text-sm font-medium text-blue-700">Evaluating training volume and frequency</span>
+                    </div>
+                    <div class="analysis-step flex items-center gap-3 p-3 bg-blue-50 rounded-lg">
+                        <div class="bg-blue-100 p-2 rounded-full">
+                            <div class="w-4 h-4"></div>
+                        </div>
+                        <span class="text-sm font-medium text-blue-700">Generating safety recommendations</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Initial State -->
+            <div id="initialState" class="text-center py-12 animate-fade-in">
+                <div class="bg-gradient-to-r from-blue-50 to-purple-50 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <svg class="w-12 h-12 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-semibold text-ink mb-3">Ready for Safety Analysis</h3>
+                <p class="text-gray-600 max-w-md mx-auto">For your fitness goal and exercise plan above to get a comprehensive safety review from our AI system.</p>
+            </div>
+            
+            <!-- Results Section -->
+            <div id="resultsSection" class="hidden animate-fade-in">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-ink mb-2">Safety Analysis Results</h2>
+                    <p class="text-gray-600">Comprehensive safety review of your fitness plan</p>
+                </div>
+                
+                <div class="safety-message bg-white rounded-xl p-6 border border-gray-200 shadow-sm">
+                    <div id="safetyMessage" class="whitespace-pre-line text-gray-700"></div>
+                </div>
+                
+                <div class="mt-6 flex flex-wrap gap-3 justify-center">
+                    <button id="downloadPDF" class="bg-gradient-to-r from-gradient-start to-gradient-end hover:from-blue-600 hover:to-purple-700 text-white py-3 px-6 rounded-xl font-semibold hover-lift transition-all duration-200 shadow-lg flex items-center gap-2">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Download PDF Report
+                    </button>
+                    <button id="newAnalysis" class="bg-white border-2 border-gray-300 text-gray-700 hover:border-primary hover:text-primary px-8 py-3 rounded-xl font-semibold hover-lift transition-all duration-200 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        New Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast/Status -->
+    <div id="statusMessage" class="fixed top-6 right-6 hidden animate-slide-up z-50">
+        <div class="bg-white border-l-4 border-primary p-4 shadow-xl rounded-lg min-w-80">
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 mt-0.5">
+                    <div id="statusIcon" class="h-5 w-5"></div>
+                </div>
+                <div class="flex-1">
+                    <p id="statusText" class="text-sm font-medium text-gray-900"></p>
+                </div>
+                <button onclick="document.getElementById('statusMessage').classList.add('hidden')" class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white/80 border-t border-gray-200/50 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center gap-2 mb-4">
+                    <div class="bg-gradient-to-r from-gradient-start to-gradient-end p-2 rounded-lg">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-lg font-bold text-ink">Fitness<span class="gradient-text font-extrabold">AI</span></span>
+                </div>
+                <p class="text-sm text-gray-600 mb-2">AI-Powered Workout Planning System</p>
+                <p class="text-xs text-gray-500">Built with modern technologies for your fitness success</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ==================== SAFETY CHECKER FUNCTIONALITY ====================
+        
+        function initializeSafetyChecker() {
+            const safetyForm = document.getElementById('safetyForm');
+            const checkSafetyBtn = document.getElementById('checkSafety');
+            const newAnalysisBtn = document.getElementById('newAnalysis');
+            const downloadPDFBtn = document.getElementById('downloadPDF');
+            
+            if (safetyForm) {
+                safetyForm.addEventListener('submit', handleSafetyCheck);
+            }
+            
+            if (newAnalysisBtn) {
+                newAnalysisBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    resetForm();
+                    // Scroll to the top of the form
+                    document.querySelector('.input-section').scrollIntoView({ behavior: 'smooth' });
+                });
+            }
+            
+            if (downloadPDFBtn) {
+                downloadPDFBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    downloadSafetyReportAsPDF();
+                });
+            }
+            
+            // Load workout plan data if available
+            loadWorkoutPlanData();
+            
+            // Clear error when user starts typing
+            document.getElementById('fitnessGoal').addEventListener('input', clearError);
+            document.getElementById('exercisePlan').addEventListener('input', clearError);
+        }
+        
+        function loadWorkoutPlanData() {
+            // Get the workout plan data passed from plan.html
+            const safetyCheckPlan = localStorage.getItem('safetyCheckPlan');
+            
+            if (safetyCheckPlan) {
+                try {
+                    const planData = JSON.parse(safetyCheckPlan);
+                    
+                    // Auto-populate the exercise plan field
+                    const exercisePlanField = document.getElementById('exercisePlan');
+                    if (exercisePlanField && planData.workout_plan) {
+                        // Handle both new and old format
+                        const planText = planData.workout_plan.plan_data?.plan_text || 
+                                       planData.workout_plan.plan || 
+                                       (typeof planData.workout_plan === 'string' ? planData.workout_plan : JSON.stringify(planData.workout_plan, null, 2));
+                        exercisePlanField.value = planText;
+                    }
+                    
+                    // Auto-populate the goal field if available
+                    const goalField = document.getElementById('fitnessGoal');
+                    if (goalField && planData.workout_plan) {
+                        const goal = planData.workout_plan.plan_data?.metadata?.goal || 
+                                   planData.workout_plan.goal ||
+                                   planData.workout_plan.plan_data?.goal;
+                        if (goal) {
+                            goalField.value = goal;
+                        }
+                    }
+                    
+                    // Clear the localStorage item after using it to prevent duplication
+                    localStorage.removeItem('safetyCheckPlan');
+                    
+                    showStatus('Workout plan loaded successfully!', 'success');
+                    
+                } catch (error) {
+                    console.error('Error parsing workout plan data:', error);
+                    showStatus('Error loading workout plan data', 'error');
+                }
+            }
+        }
+        
+        async function handleSafetyCheck(e) {
+            e.preventDefault();
+            
+            const goal = document.getElementById('fitnessGoal').value.trim();
+            const plan = document.getElementById('exercisePlan').value.trim();
+            
+            // Basic validation
+            if (!goal || !plan) {
+                showError('Please fill in both fitness goal and exercise plan');
+                return;
+            }
+            
+            // Hide initial state and error, show loading
+            document.getElementById('initialState').style.display = 'none';
+            document.getElementById('errorMessage').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+            
+            // Animate the analysis steps
+            animateAnalysisSteps();
+            
+            try {
+                // Call your backend API
+                console.log('Calling safety checker API with:', { goal, plan });
+                const safetyMessage = await callSafetyCheckerAPI(goal, plan);
+                console.log('Received safety message:', safetyMessage);
+                
+                // Display the safety message
+                displaySafetyMessage(safetyMessage);
+                
+            } catch (error) {
+                console.error('Error in handleSafetyCheck:', error);
+                showError(`Failed to analyze safety: ${error.message}. Please try again.`);
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+        
+        function animateAnalysisSteps() {
+            const steps = document.querySelectorAll('.analysis-step');
+            let currentStep = 0;
+            
+            const stepInterval = setInterval(() => {
+                if (currentStep > 0) {
+                    steps[currentStep - 1].classList.remove('active');
+                }
+                
+                if (currentStep < steps.length) {
+                    steps[currentStep].classList.add('active');
+                    currentStep++;
+                } else {
+                    clearInterval(stepInterval);
+                }
+            }, 800);
+        }
+        
+        async function callSafetyCheckerAPI(goal, exercisePlan) {
+            try {
+                console.log('Making API call to /api/check-safety');
+                console.log('Request data:', { goal, exercise_plan: exercisePlan });
+                
+                // Use the full backend URL for development
+                const backendUrl = 'http://127.0.0.1:5000/api/check-safety';
+                
+                // This is where you call your Python backend
+                // Replace this with your actual API endpoint
+                const response = await fetch(backendUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        goal: goal,
+                        exercise_plan: exercisePlan
+                    })
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('API error response:', errorText);
+                    throw new Error(`API error: ${response.status} - ${errorText}`);
+                }
+                
+                const data = await response.json();
+                console.log('API response data:', data);
+                return data.safety_message || data.message || 'No safety message returned';
+            } catch (error) {
+                console.error('Error in callSafetyCheckerAPI:', error);
+                throw error;
+            }
+        }
+
+        
+        function displaySafetyMessage(message) {
+            const safetyMessageElement = document.getElementById('safetyMessage');
+            safetyMessageElement.textContent = message;
+            document.getElementById('resultsSection').classList.remove('hidden');
+            showStatus('Safety analysis completed successfully!', 'success');
+            
+            // Add functionality after displaying safety message
+            addPostAnalysisFeatures(message);
+            
+            // Add a prompt for new analysis after results are displayed
+            addNewAnalysisPrompt();
+        }
+        
+        function addNewAnalysisPrompt() {
+            // Check if the prompt already exists to avoid duplicates
+            if (document.getElementById('newAnalysisPrompt')) {
+                return;
+            }
+            
+            // Create a new prompt section
+            const promptSection = document.createElement('div');
+            promptSection.id = 'newAnalysisPrompt';
+            promptSection.className = 'mt-8 p-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-gray-200 text-center';
+            promptSection.innerHTML = `
+                <div class="flex flex-col items-center">
+                    <div class="bg-gradient-to-r from-gradient-start to-gradient-end w-16 h-16 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-ink mb-2">Want Another Safety Review?</h3>
+                    <p class="text-gray-600 mb-6 max-w-md mx-auto">Enter your fitness goal and exercise plan above to get a comprehensive safety review from our AI system.</p>
+                    <button id="startNewAnalysis" class="bg-gradient-to-r from-gradient-start to-gradient-end hover:from-blue-600 hover:to-purple-700 text-white py-3 px-6 rounded-xl font-semibold hover-lift transition-all duration-200 shadow-lg">
+                        Start New Analysis
+                    </button>
+                </div>
+            `;
+            
+            // Insert the prompt section at the end of the results section
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.appendChild(promptSection);
+            
+            // Add event listener for the new analysis button
+            document.getElementById('startNewAnalysis').addEventListener('click', function() {
+                // Scroll to the top of the form
+                document.querySelector('.input-section').scrollIntoView({ behavior: 'smooth' });
+                
+                // Optionally highlight the form fields
+                const goalField = document.getElementById('fitnessGoal');
+                const planField = document.getElementById('exercisePlan');
+                
+                // Add a temporary highlight effect
+                goalField.classList.add('ring-2', 'ring-primary');
+                planField.classList.add('ring-2', 'ring-primary');
+                
+                // Remove highlight after 2 seconds
+                setTimeout(() => {
+                    goalField.classList.remove('ring-2', 'ring-primary');
+                    planField.classList.remove('ring-2', 'ring-primary');
+                }, 2000);
+            });
+        }
+        
+        function addPostAnalysisFeatures(message) {
+            // Extract key points from the safety message
+            const keyPoints = extractKeyPoints(message);
+            
+            // Add a summary section
+            const summarySection = document.createElement('div');
+            summarySection.className = 'mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200';
+            summarySection.innerHTML = `
+                <h3 class="text-lg font-semibold text-blue-800 mb-2">Quick Summary</h3>
+                <ul class="list-disc pl-5 space-y-1 text-blue-700">
+                    ${keyPoints.slice(0, 3).map(point => `<li>${point}</li>`).join('')}
+                </ul>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button id="saveSafetyBtn" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                        Save Analysis
+                    </button>
+                    <button id="shareSafetyBtn" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                        Share Recommendations
+                    </button>
+                </div>
+            `;
+            
+            // Insert the summary section after the safety message
+            const safetyMessageContainer = document.getElementById('safetyMessage').parentElement;
+            safetyMessageContainer.insertAdjacentElement('afterend', summarySection);
+            
+            // Add a timeline of safety improvements
+            addSafetyTimeline(message);
+            
+            // Add related resources section
+            addRelatedResources(message);
+            
+            // Add event listeners for the new buttons
+            document.getElementById('saveSafetyBtn')?.addEventListener('click', () => saveSafetyAnalysis(message));
+            document.getElementById('shareSafetyBtn')?.addEventListener('click', () => shareSafetyAnalysis(message));
+        }
+        
+        function addSafetyTimeline(message) {
+            // Create a timeline section for safety improvements
+            const timelineSection = document.createElement('div');
+            timelineSection.className = 'mt-6 p-4 bg-white rounded-lg border border-gray-200 shadow-sm';
+            timelineSection.innerHTML = `
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Safety Improvement Timeline</h3>
+                <div class="space-y-4">
+                    <div class="flex">
+                        <div class="flex flex-col items-center mr-4">
+                            <div class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center">
+                                <span class="text-white text-sm">1</span>
+                            </div>
+                            <div class="w-0.5 h-full bg-green-200 mt-2"></div>
+                        </div>
+                        <div class="pb-4">
+                            <h4 class="font-medium text-gray-800">Week 1-2: Foundation</h4>
+                            <p class="text-gray-600 text-sm mt-1">Focus on proper form and technique. Reduce intensity by 20% if needed.</p>
+                        </div>
+                    </div>
+                    <div class="flex">
+                        <div class="flex flex-col items-center mr-4">
+                            <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center">
+                                <span class="text-white text-sm">2</span>
+                            </div>
+                            <div class="w-0.5 h-full bg-blue-200 mt-2"></div>
+                        </div>
+                        <div class="pb-4">
+                            <h4 class="font-medium text-gray-800">Week 3-4: Progression</h4>
+                            <p class="text-gray-600 text-sm mt-1">Gradually increase intensity. Add 1-2 new exercises focusing on weak areas.</p>
+                        </div>
+                    </div>
+                    <div class="flex">
+                        <div class="flex flex-col items-center mr-4">
+                            <div class="w-8 h-8 rounded-full bg-purple-500 flex items-center justify-center">
+                                <span class="text-white text-sm">3</span>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-medium text-gray-800">Week 5+: Optimization</h4>
+                            <p class="text-gray-600 text-sm mt-1">Fine-tune your plan based on progress. Consider professional guidance.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-200">
+                    <button id="followTimelineBtn" class="w-full bg-gradient-to-r from-gradient-start to-gradient-end hover:from-blue-600 hover:to-purple-700 text-white py-2 px-4 rounded-lg font-medium transition-all duration-200">
+                        Follow This Timeline
+                    </button>
+                </div>
+            `;
+            
+            // Insert the timeline section after the summary section
+            const summarySection = document.querySelector('.mt-6.p-4.bg-blue-50');
+            summarySection.insertAdjacentElement('afterend', timelineSection);
+            
+            // Add event listener for the timeline button
+            document.getElementById('followTimelineBtn')?.addEventListener('click', () => {
+                showStatus('Timeline saved to your profile! Start with Week 1 recommendations.', 'success');
+            });
+        }
+        
+        function addRelatedResources(message) {
+            // Determine relevant resources based on the safety message content
+            const resources = getRelevantResources(message);
+            
+            if (resources.length > 0) {
+                const resourcesSection = document.createElement('div');
+                resourcesSection.className = 'mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200';
+                resourcesSection.innerHTML = `
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Related Resources</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        ${resources.map(resource => `
+                            <a href="${resource.url}" target="_blank" class="flex items-start p-3 bg-white rounded-lg border border-gray-200 hover:border-primary hover:shadow-sm transition-all">
+                                <div class="bg-gradient-to-r from-gradient-start to-gradient-end p-2 rounded-lg mr-3">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800 text-sm">${resource.title}</h4>
+                                    <p class="text-gray-600 text-xs mt-1">${resource.description}</p>
+                                </div>
+                            </a>
+                        `).join('')}
+                    </div>
+                `;
+                
+                // Insert the resources section after the timeline
+                const timelineSection = document.querySelector('.mt-6.p-4.bg-white');
+                timelineSection.insertAdjacentElement('afterend', resourcesSection);
+            }
+        }
+        
+        function getRelevantResources(message) {
+            // Simple resource matching based on keywords in the message
+            const lowerMessage = message.toLowerCase();
+            const resources = [];
+            
+            if (lowerMessage.includes('warm-up') || lowerMessage.includes('cool-down')) {
+                resources.push({
+                    title: "Proper Warm-up Techniques",
+                    description: "Learn effective warm-up routines to prevent injuries",
+                    url: "#"
+                });
+            }
+            
+            if (lowerMessage.includes('form') || lowerMessage.includes('technique')) {
+                resources.push({
+                    title: "Exercise Form Guide",
+                    description: "Detailed guides on proper exercise form and technique",
+                    url: "#"
+                });
+            }
+            
+            if (lowerMessage.includes('stretching') || lowerMessage.includes('flexibility')) {
+                resources.push({
+                    title: "Flexibility & Mobility",
+                    description: "Improve your flexibility and mobility with these exercises",
+                    url: "#"
+                });
+            }
+            
+            if (lowerMessage.includes('injury') || lowerMessage.includes('recovery')) {
+                resources.push({
+                    title: "Injury Prevention Tips",
+                    description: "Essential tips to prevent common workout injuries",
+                    url: "#"
+                });
+            }
+            
+            if (lowerMessage.includes('hydration') || lowerMessage.includes('nutrition')) {
+                resources.push({
+                    title: "Fitness Nutrition Guide",
+                    description: "Nutrition tips for optimal workout performance",
+                    url: "#"
+                });
+            }
+            
+            // Always include some general resources
+            if (resources.length === 0) {
+                resources.push(
+                    {
+                        title: "Beginner's Guide to Fitness",
+                        description: "Essential tips for starting your fitness journey",
+                        url: "#"
+                    },
+                    {
+                        title: "Progress Tracking",
+                        description: "How to effectively track your fitness progress",
+                        url: "#"
+                    }
+                );
+            }
+            
+            // Limit to 4 resources
+            return resources.slice(0, 4);
+        }
+        
+        function extractKeyPoints(message) {
+            // Simple extraction of key points (in a real implementation, this could use NLP)
+            const lines = message.split('\n');
+            const keyPoints = [];
+            
+            for (const line of lines) {
+                if (line.startsWith('- ') || line.startsWith('• ') || line.includes('recommend') || line.includes('warning') || line.includes('risk')) {
+                    // Clean up the line and add it to key points
+                    const cleanLine = line.replace(/^[-•]\s*/, '').trim();
+                    if (cleanLine.length > 10) {  // Only add substantial points
+                        keyPoints.push(cleanLine);
+                    }
+                }
+            }
+            
+            return keyPoints.length > 0 ? keyPoints : ['Review your plan with a fitness professional', 'Ensure proper warm-up and cool-down', 'Listen to your body and rest when needed'];
+        }
+        
+        function saveSafetyAnalysis(message) {
+            // In a real implementation, this would save to a database or localStorage
+            const analysisData = {
+                timestamp: new Date().toISOString(),
+                goal: document.getElementById('fitnessGoal').value,
+                exercisePlan: document.getElementById('exercisePlan').value,
+                safetyAnalysis: message
+            };
+            
+            // Save to localStorage for this demo
+            localStorage.setItem('savedSafetyAnalysis', JSON.stringify(analysisData));
+            showStatus('Safety analysis saved successfully!', 'success');
+        }
+        
+        function shareSafetyAnalysis(message) {
+            const shareText = `Fitness Safety Analysis:
+
+${message.substring(0, 200)}...
+
+Get your personalized fitness plan safety check at FitnessAI!`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Fitness Safety Analysis',
+                    text: shareText,
+                    url: window.location.href
+                }).catch(() => {
+                    // Fallback if sharing fails
+                    copyToClipboard(shareText);
+                });
+            } else {
+                // Fallback for browsers that don't support Web Share API
+                copyToClipboard(shareText);
+            }
+        }
+        
+        function downloadSafetyReportAsPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Get the safety analysis data
+            const goal = document.getElementById('fitnessGoal').value;
+            const plan = document.getElementById('exercisePlan').value;
+            const safetyMessage = document.getElementById('safetyMessage').textContent;
+            
+            // Set document properties
+            doc.setProperties({
+                title: 'Fitness Safety Analysis Report',
+                subject: 'Safety analysis of fitness plan',
+                author: 'FitnessAI',
+                keywords: 'fitness, safety, workout, analysis',
+                creator: 'FitnessAI'
+            });
+            
+            // Add header
+            doc.setFontSize(20);
+            doc.setTextColor(40, 40, 40);
+            doc.text('Fitness Safety Analysis Report', 20, 30);
+            
+            // Add date
+            doc.setFontSize(12);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 20, 45);
+            
+            // Add goal section
+            doc.setFontSize(16);
+            doc.setTextColor(40, 40, 40);
+            doc.text('Fitness Goal', 20, 65);
+            doc.setFontSize(10);
+            doc.setTextColor(80, 80, 80);
+            const goalLines = doc.splitTextToSize(goal, 170);
+            doc.text(goalLines, 20, 75);
+            
+            // Add exercise plan section
+            doc.setFontSize(16);
+            doc.setTextColor(40, 40, 40);
+            doc.text('Exercise Plan', 20, 95 + goalLines.length * 5);
+            doc.setFontSize(10);
+            doc.setTextColor(80, 80, 80);
+            const planLines = doc.splitTextToSize(plan, 170);
+            doc.text(planLines, 20, 105 + goalLines.length * 5);
+            
+            // Add safety analysis section
+            let yPosition = 125 + goalLines.length * 5 + planLines.length * 5;
+            
+            // Check if we need a new page
+            if (yPosition > 250) {
+                doc.addPage();
+                yPosition = 20;
+            }
+            
+            doc.setFontSize(16);
+            doc.setTextColor(40, 40, 40);
+            doc.text('Safety Analysis', 20, yPosition);
+            doc.setFontSize(10);
+            doc.setTextColor(80, 80, 80);
+            
+            const safetyLines = doc.splitTextToSize(safetyMessage, 170);
+            
+            // Handle page breaks for long safety messages
+            let currentPage = 1;
+            let linesOnPage = 0;
+            const maxLinesPerPage = 40;
+            
+            for (let i = 0; i < safetyLines.length; i++) {
+                if (linesOnPage >= maxLinesPerPage) {
+                    doc.addPage();
+                    yPosition = 20;
+                    linesOnPage = 0;
+                    currentPage++;
+                }
+                
+                doc.text(safetyLines[i], 20, yPosition + (linesOnPage * 5));
+                linesOnPage++;
+            }
+            
+            // Add footer
+            const pageCount = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= pageCount; i++) {
+                doc.setPage(i);
+                doc.setFontSize(8);
+                doc.setTextColor(150, 150, 150);
+                doc.text(`Page ${i} of ${pageCount}`, 105, 285, { align: 'center' });
+                doc.text('FitnessAI - AI-Powered Workout Planning', 105, 290, { align: 'center' });
+            }
+            
+            // Save the PDF
+            doc.save('fitness-safety-analysis.pdf');
+            showStatus('PDF report downloaded successfully!', 'success');
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showStatus('Analysis copied to clipboard!', 'success');
+            }).catch(() => {
+                showStatus('Failed to copy. Please try again.', 'error');
+            });
+        }
+        
+        function resetForm() {
+            document.getElementById('safetyForm').reset();
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('initialState').style.display = 'block';
+            document.getElementById('errorMessage').classList.add('hidden');
+            
+            // Remove the new analysis prompt if it exists
+            const promptSection = document.getElementById('newAnalysisPrompt');
+            if (promptSection) {
+                promptSection.remove();
+            }
+            
+            // Remove any post-analysis features
+            const postAnalysisElements = document.querySelectorAll('.mt-6.p-4');
+            postAnalysisElements.forEach(element => {
+                if (element.id !== 'errorMessage') {
+                    element.remove();
+                }
+            });
+        }
+        
+        function showError(message) {
+            const errorElement = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            errorText.textContent = message;
+            errorElement.classList.remove('hidden');
+        }
+        
+        function clearError() {
+            document.getElementById('errorMessage').classList.add('hidden');
+        }
+        
+        // ==================== UTILITY FUNCTIONS ====================
+        
+        function showStatus(message, type = 'info') {
+            const statusMessage = document.getElementById('statusMessage');
+            const statusText = document.getElementById('statusText');
+            const statusIcon = document.getElementById('statusIcon');
+            
+            if (statusMessage && statusText && statusIcon) {
+                statusText.textContent = message;
+                
+                // Set icon and color based on type
+                if (type === 'success') {
+                    statusMessage.className = 'fixed top-6 right-6 bg-white border-l-4 border-green-500 p-4 shadow-xl rounded-lg min-w-80 animate-slide-up z-50';
+                    statusIcon.innerHTML = '✅';
+                } else if (type === 'error') {
+                    statusMessage.className = 'fixed top-6 right-6 bg-white border-l-4 border-red-500 p-4 shadow-xl rounded-lg min-w-80 animate-slide-up z-50';
+                    statusIcon.innerHTML = '❌';
+                } else {
+                    statusMessage.className = 'fixed top-6 right-6 bg-white border-l-4 border-primary p-4 shadow-xl rounded-lg min-w-80 animate-slide-up z-50';
+                    statusIcon.innerHTML = 'ℹ️';
+                }
+                
+                statusMessage.classList.remove('hidden');
+                
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    statusMessage.classList.add('hidden');
+                }, 5000);
+            }
+        }
+        
+        // ==================== INITIALIZATION ====================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSafetyChecker();
+        });
+    </script>
+</body>
+</html>
